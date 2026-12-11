@@ -65,3 +65,16 @@ GitHub Actions가 매일 발행 시점을 확인하고, 마지막 글로부터 3
 - **media_url**: 포스트 이미지 URL (선택, jpg/png, ≤5MB, ≥400×300)
 
 CLI: `gh workflow run gbp-post.yml -f post_text="Weekly office hours every Tuesday"`
+
+### IndexNow (Bing·ChatGPT 검색 색인 알림)
+ChatGPT 검색과 Copilot은 Bing 등 외부 검색 색인을 바탕으로 답하므로, Bing이 아직 수집하지 않은
+페이지는 인용될 수 없습니다. 페이지가 새로 생기거나 바뀌거나 삭제되면 배포가 끝난 뒤
+IndexNow로 Bing(및 Naver, Yandex, Seznam, Yep)에 바로 알립니다.
+
+- **`.github/workflows/indexnow.yml`** — `main`에 HTML 변경이 머지될 때, 블로그 자동 발행이 성공한
+  뒤, 그리고 수동 실행(`workflow_dispatch`, 기본값 `all` = sitemap 전체 제출) 때 실행
+- **`scripts/indexnow.py`** — 바뀐 페이지 URL 계산 → 실제 사이트에 반영될 때까지 대기 → 제출
+- **`74d37107854b85468347ea8e9a8fc762.txt`** — 사이트 소유 확인용 공개 키 파일입니다.
+  지우거나 이름을 바꾸지 마세요 (바꾸면 제출이 HTTP 403으로 거부됩니다).
+
+키 파일이 처음 머지될 때는 sitemap의 모든 URL을 한 번 제출합니다. 추가 Secret은 필요 없습니다.

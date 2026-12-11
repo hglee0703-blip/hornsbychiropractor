@@ -1,0 +1,74 @@
+name: IndexNow ping
+
+# Tells Bing (whose index ChatGPT search and Copilot draw on) and the other IndexNow engines
+# (Naver, Yandex, Seznam, Yep) about new, changed and deleted pages as soon as they are live,
+# instead of waiting for the next crawl. See scripts/indexnow.py.
+on:
+  # Merged changes. Commits that the blog workflow pushes with GITHUB_TOKEN do not start push
+  # workflows, so new blog posts are handled by workflow_run below.
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "*.txt"
+  workflow_run:
+    workflows: ["Blog post every 3 days"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "all = every URL in sitemap.xml; changed = pages in the latest commit"
+        type: choice
+        options: [all, changed]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Submit pages to IndexNow
+        env:
+          EVENT: ${{ github.event_name }}
+          SCOPE: ${{ github.event.inputs.scope }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          case "$EVENT" in
+            workflow_dispatch)
+              if [ "$SCOPE" = "changed" ]; then
+                python scripts/indexnow.py --since HEAD~1 --wait
+              else
+                python scripts/indexnow.py --all --wait
+              fi
+              ;;
+            workflow_run)
+              # The blog run started from RUN_HEAD and pushed its new post on top of it.
+              python scripts/indexnow.py --since "$RUN_HEAD" --wait
+              ;;
+            push)
+              BASE="$PUSH_BEFORE"
+              if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+                BASE="HEAD~1"
+              fi
+              python scripts/indexnow.py --since "$BASE" --wait
+              ;;
+          esac
