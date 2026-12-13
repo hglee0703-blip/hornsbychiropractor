@@ -1378,11 +1378,21 @@ body.home-screen-prompt-open .whatsapp-float {
   }
 
   .hero-image {
-    min-height: 310px;
+    height: 190px;
+    min-height: 0;
+  }
+
+  .hero-copy {
+    padding-top: 24px;
+    padding-bottom: 44px;
+  }
+
+  .hero-copy h1 {
+    margin-bottom: 12px;
   }
 
   .hero-image img {
-    object-position: 58% center;
+    object-position: 58% 30%;
   }
 
   .hero-actions {
@@ -1515,10 +1525,107 @@ body.home-screen-prompt-open .whatsapp-float {
   border-color: #b8c7d0;
 }
 
-.hero-note {
-  margin-top: 18px;
+.hero-copy .hero-lead {
+  margin-bottom: 16px;
+  color: var(--ink);
+}
+
+.hero-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 610px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-conditions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--navy);
+  background: var(--soft);
+  border: 1px solid #cfdccf;
+  border-radius: 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-conditions a::after {
+  content: "\203A";
+  color: var(--accent-dark);
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.hero-conditions a:hover {
+  border-color: var(--accent);
+}
+
+.hero-conditions a:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.hero-copy .hero-note {
+  margin-bottom: 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.98rem;
+}
+
+.hero-copy .hero-urgent {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.hero-urgent a {
+  color: var(--navy);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  /* The logo already carries the name; one line leaves room for the condition links. */
+  .hero-copy h1:lang(en) {
+    font-size: clamp(1.7rem, 8.2vw, 2.55rem);
+  }
+
+  .hero-copy .hero-lead {
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  /* Keep the condition links clear of the floating chat buttons. */
+  .hero-conditions {
+    gap: 6px;
+    padding-right: 62px;
+  }
+
+  .hero-conditions li {
+    display: flex;
+    flex: 1 1 auto;
+  }
+
+  .hero-conditions a {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 0.94rem;
+  }
+
+  .hero-conditions a::after {
+    content: none;
+  }
 }
 
 :lang(ko) {
