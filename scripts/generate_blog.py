@@ -132,11 +132,8 @@ RELATED_TOPIC_GROUPS = (
     {"sleep", "sleeping", "morning", "bed", "pillow", "pregnancy"},
 )
 
-# Core topic clusters in priority order. Each one maps to a condition page so new
-# articles build topical depth around the care the clinic wants to be found for,
-# instead of drifting into unrelated body regions. "weight" sets how many articles a
-# cluster should receive relative to the others.
-CORE_TOPIC_CLUSTERS = (
+# Half of automatic posts stay with the clinic's three main areas, in a 3:2:2 mix.
+PRIORITY_TOPICS = (
     {
         "name": "Disc-related pain and sciatica",
         "brief": (
@@ -146,7 +143,7 @@ CORE_TOPIC_CLUSTERS = (
         ),
         "keywords": (
             "disc", "discs", "disk", "herniated", "herniation", "bulging", "protrusion",
-            "sciatica", "sciatic", "pinched nerve", "nerve pain", "radiculopathy", "degenerative",
+            "sciatica", "sciatic", "pinched nerve", "nerve pain", "radiculopathy", "nerve root compression",
         ),
         "url": "/services/disc-pain-treatment-hornsby/",
         "label": "Disc pain and sciatica care in Hornsby",
@@ -155,7 +152,7 @@ CORE_TOPIC_CLUSTERS = (
     {
         "name": "Lower back pain",
         "brief": "lower back pain with everyday activities, work, sleep, exercise and recovery",
-        "keywords": ("lower back", "low back", "back pain", "lumbar", "tailbone", "coccyx"),
+        "keywords": ("lower back", "low back", "lumbar", "tailbone", "coccyx"),
         "url": "/services/lower-back-pain-treatment-hornsby/",
         "label": "Lower back pain care in Hornsby",
         "weight": 2,
@@ -168,14 +165,109 @@ CORE_TOPIC_CLUSTERS = (
         "label": "Neck pain care in Hornsby",
         "weight": 2,
     },
+)
+
+
+def general_topic(name: str, brief: str, keywords: tuple[str, ...]) -> dict:
+    """Use the existing services overview when there is no dedicated condition page."""
+    return {
+        "name": name, "brief": brief, "keywords": keywords,
+        "url": "/services/", "label": "Chiropractic care in Hornsby", "weight": 1,
+    }
+
+
+# Specific conditions and contexts take precedence over generic body parts when
+# classifying older articles, e.g. knee osteoarthritis or pregnancy-related back pain.
+SPECIFIC_TOPICS = (
+    general_topic(
+        "Jaw pain and temporomandibular disorders (TMJ)",
+        "jaw pain with chewing, jaw clicking or locking, clenching and when to consult a dentist or GP",
+        ("tmj", "tmd", "temporomandibular", "jaw", "teeth grinding", "bruxism"),
+    ),
+    general_topic(
+        "Mid-back, thoracic and rib pain",
+        "mid-back and rib discomfort with movement, upper back stiffness and when to seek assessment",
+        ("mid back", "middle back", "upper back", "thoracic", "rib", "ribs", "between shoulder blades"),
+    ),
+    general_topic(
+        "Ankle sprains and rehabilitation",
+        "ankle sprains, ankle instability and stages of returning to everyday walking and activity",
+        ("ankle", "ankles", "sprained ankle"),
+    ),
+    general_topic(
+        "Pregnancy and postpartum musculoskeletal pain",
+        "adult musculoskeletal questions during pregnancy and after birth, including feeding and carrying a baby",
+        ("pregnancy", "pregnant", "postpartum", "post partum", "postnatal", "after birth",
+         "after childbirth", "breastfeeding", "antenatal"),
+    ),
+    general_topic(
+        "Pelvic girdle and sacroiliac joint pain",
+        "pelvic girdle and SI joint pain with everyday movements, assessment and common uncertainties",
+        ("pelvis", "pelvic", "sacroiliac", "si joint", "sij"),
+    ),
+    general_topic(
+        "Spinal stenosis",
+        "questions about lumbar or cervical spinal stenosis, scan terminology and changes in walking or function",
+        ("stenosis", "spinal canal narrowing", "narrowing of the spinal canal"),
+    ),
+    general_topic(
+        "Spondylolisthesis",
+        "understanding spondylolisthesis on a report, daily activity and questions to ask a clinician",
+        ("spondylolisthesis", "anterolisthesis", "vertebral slip", "slipped vertebra"),
+    ),
+    general_topic(
+        "Osteoarthritis",
+        "osteoarthritis of the knee, hip, hand or spine, daily function, activity options and assessment",
+        ("osteoarthritis", "osteoarthritic", "degenerative joint disease", "degenerative arthritis"),
+    ),
+    general_topic(
+        "Chiropractic assessment, care options and patient FAQs",
+        "a specific patient question about examination, treatment principles, risks, alternatives, consent "
+        "or referrals. Do not invent clinic procedures, prices or policies",
+        ("chiropractic assessment", "chiropractic exam", "chiropractic examination", "chiropractic adjustment",
+         "chiropractic care", "chiropractic treatment", "chiropractic visit", "chiropractor do",
+         "chiropractic appointment", "spinal manipulation", "informed consent"),
+    ),
+    general_topic(
+        "Achilles tendon and calf pain",
+        "Achilles tendon or calf symptoms with walking, hills, stairs or changes in training load",
+        ("achilles", "calf", "calves"),
+    ),
+    general_topic(
+        "Sports injuries and return to sport",
+        "sport-specific injuries, training load, muscle strains and return-to-play decisions after injury",
+        ("sports injury", "sports injuries", "return to sport", "return to play", "return to running",
+         "returning to sport", "training load", "shin splints", "hamstring", "muscle strain"),
+    ),
+    general_topic(
+        "Persistent pain and activity pacing",
+        "managing recurring or persistent musculoskeletal pain, planning activities and navigating flare-ups",
+        ("persistent pain", "chronic pain", "recurrent pain", "recurring pain", "pain flare",
+         "flare up", "flare ups", "activity pacing", "pain pacing"),
+    ),
+    general_topic(
+        "Workplace ergonomics and return to work",
+        "task-specific workplace adjustments, manual handling, modified duties and returning to work after injury",
+        ("ergonomics", "ergonomic", "workstation", "desk setup", "return to work", "returning to work",
+         "manual handling", "modified duties", "workplace"),
+    ),
+    general_topic(
+        "Balance and falls prevention",
+        "mobility, everyday balance concerns, falls prevention for older adults and seeking professional support",
+        ("falls prevention", "fall prevention", "preventing falls", "prevent falls", "risk of falling",
+         "falls risk", "fall risk", "balance problems", "balance exercises", "fear of falling"),
+    ),
     {
         "name": "Headaches with neck or shoulder symptoms",
         "brief": "tension-type and neck-related headaches, headache triggers, and when a headache needs medical care",
-        "keywords": ("headache", "headaches", "migraine", "skull", "jaw"),
+        "keywords": ("headache", "headaches", "migraine", "skull"),
         "url": "/services/headaches-treatment-hornsby/",
         "label": "Headache and neck pain care in Hornsby",
         "weight": 1,
     },
+)
+
+REGIONAL_TOPICS = (
     {
         "name": "Shoulder pain and frozen shoulder",
         "brief": "frozen shoulder, shoulder stiffness, rotator cuff irritation and shoulder pain linked with the neck",
@@ -184,22 +276,14 @@ CORE_TOPIC_CLUSTERS = (
         "label": "Frozen shoulder and shoulder pain care in Hornsby",
         "weight": 1,
     },
-    {
-        "name": "Knee pain",
-        "brief": "knee pain with stairs, walking, squatting, kneeling and returning to exercise",
-        "keywords": ("knee", "knees", "kneecap", "patellofemoral"),
-        "url": "/services/",
-        "label": "Chiropractic care in Hornsby",
-        "weight": 1,
-    },
-    {
-        "name": "Hip pain",
-        "brief": "hip pain lying on the side, walking, sitting, climbing stairs, and tight hip flexors",
-        "keywords": ("hip", "hips", "hip flexor", "hip flexors", "trochanteric"),
-        "url": "/services/",
-        "label": "Chiropractic care in Hornsby",
-        "weight": 1,
-    },
+    general_topic(
+        "Knee pain", "knee pain with stairs, walking, squatting, kneeling and returning to exercise",
+        ("knee", "knees", "kneecap", "patellofemoral"),
+    ),
+    general_topic(
+        "Hip pain", "hip pain lying on the side, walking, sitting, climbing stairs, and tight hip flexors",
+        ("hip", "hips", "hip flexor", "hip flexors", "trochanteric"),
+    ),
     {
         "name": "Elbow pain",
         "brief": "tennis elbow, golfer's elbow and elbow pain with gripping, lifting, sport and work",
@@ -208,17 +292,12 @@ CORE_TOPIC_CLUSTERS = (
         "label": "Tennis elbow and golfer's elbow care in Hornsby",
         "weight": 1,
     },
-    {
-        "name": "Wrist and hand pain",
-        "brief": (
-            "wrist and forearm pain, De Quervain's tenosynovitis (thumb-side wrist pain), and pain "
-            "with computer, phone, lifting or baby-care tasks"
-        ),
-        "keywords": ("wrist", "wrists", "forearm", "forearms", "quervain", "thumb", "thumbs", "carpal"),
-        "url": "/services/",
-        "label": "Chiropractic care in Hornsby",
-        "weight": 1,
-    },
+    general_topic(
+        "Wrist and hand pain",
+        "wrist and forearm pain, De Quervain's tenosynovitis (thumb-side wrist pain), and pain "
+        "with computer, phone, lifting or baby-care tasks",
+        ("wrist", "wrists", "forearm", "forearms", "quervain", "thumb", "thumbs", "carpal"),
+    ),
     {
         "name": "Foot and heel pain",
         "brief": "plantar fasciitis and heel or arch pain with walking, standing, work shoes and running",
@@ -228,9 +307,11 @@ CORE_TOPIC_CLUSTERS = (
         "weight": 1,
     },
 )
-# Topic rotation looks at this many recent posts (about one full weighted cycle), so every
-# cluster keeps coming round instead of one cluster filling the queue.
-FOCUS_WINDOW = 14
+ROTATING_TOPICS = SPECIFIC_TOPICS + REGIONAL_TOPICS
+CORE_TOPIC_CLUSTERS = PRIORITY_TOPICS + ROTATING_TOPICS
+TOPICS_BY_NAME = {cluster["name"]: cluster for cluster in CORE_TOPIC_CLUSTERS}
+PRIORITY_NAMES = {cluster["name"] for cluster in PRIORITY_TOPICS}
+PRIORITY_WINDOW = sum(cluster["weight"] for cluster in PRIORITY_TOPICS) - 1
 
 # ---------------------------------------------------------------------------
 # Small helpers
@@ -334,6 +415,7 @@ def _post_record(post_path: Path) -> dict | None:
         "title": title,
         "description": _meta_content(page, "description"),
         "category": category,
+        "focus": _meta_content(page, "blog-topic-cluster"),
         "date": date_match.group(1) if date_match else "",
         "image": _meta_content(page, "og:image"),
     }
@@ -385,32 +467,35 @@ def matching_topic_clusters(text: str) -> list[dict]:
     haystack = _cluster_text(text)
     return [
         cluster
-        for cluster in CORE_TOPIC_CLUSTERS
+        for cluster in SPECIFIC_TOPICS + PRIORITY_TOPICS + REGIONAL_TOPICS
         if any(f" {keyword} " in haystack for keyword in cluster["keywords"])
     ]
 
 
 def _post_cluster(item: dict) -> str | None:
-    matches = matching_topic_clusters(f"{item['slug']} {item['title']} {item.get('category', '')}")
+    # Persisted intent wins over incidental body parts in the heading or card.
+    if item.get("focus") in TOPICS_BY_NAME:
+        return item["focus"]
+    matches = matching_topic_clusters(f"{item['slug']} {item['title']}")
+    if not matches:
+        matches = matching_topic_clusters(item.get("category", ""))
     return matches[0]["name"] if matches else None
 
 
 def choose_focus_cluster(catalog: list[dict] | None = None) -> dict:
-    """Rotate through the clusters by weight, judged on the most recent posts.
-
-    The cluster used by the latest post is never chosen twice in a row, so even the
-    priority disc/sciatica cluster alternates with the clinic's other areas.
-    """
+    """Alternate priority and other topics. Only published posts advance the rotation."""
     posts = extract_post_catalog() if catalog is None else catalog  # newest first
-    recent = [_post_cluster(item) for item in posts[:FOCUS_WINDOW]]
-    last = recent[0] if recent else None
-    candidates = [c for c in CORE_TOPIC_CLUSTERS if c["name"] != last] or list(CORE_TOPIC_CLUSTERS)
+    history = [name for item in posts if (name := _post_cluster(item))]
+    if history and history[0] in PRIORITY_NAMES:
+        # Pick unseen topics first, then the one waiting longest. A fixed short
+        # window would keep picking the first few items and starve later topics.
+        last_seen = {name: i for i, name in enumerate(reversed(history))}
+        return min(ROTATING_TOPICS, key=lambda c: last_seen.get(c["name"], -1))
+
+    recent = [name for name in history if name in PRIORITY_NAMES][:PRIORITY_WINDOW]
     return min(
-        candidates,
-        key=lambda cluster: (
-            recent.count(cluster["name"]) / cluster["weight"],
-            CORE_TOPIC_CLUSTERS.index(cluster),
-        ),
+        PRIORITY_TOPICS,
+        key=lambda c: recent.count(c["name"]) / c["weight"],
     )
 
 
@@ -427,7 +512,8 @@ def build_internal_link_hints(topic: str) -> tuple[str, set[str]]:
         (BOOKING_URL, "Online appointment booking"),
     ])
     candidates.extend((item["url"], item["title"]) for item in related)
-    lines = "\n".join(f"- {url} : {label}" for url, label in candidates)
+    links = dict(candidates)
+    lines = "\n".join(f"- {url} : {label}" for url, label in links.items())
     instruction = (
         "Choose 2-4 genuinely relevant links from the verified candidates below. "
         "Prioritise the matching condition page (a /services/ URL ending in -hornsby/) when one is "
@@ -436,7 +522,7 @@ def build_internal_link_hints(topic: str) -> tuple[str, set[str]]:
         "fits naturally; do not force a sales call to action. Use the URLs exactly as supplied.\n"
         f"{lines}"
     )
-    return instruction, {url for url, _label in candidates}
+    return instruction, set(links)
 
 
 def latest_published_date():
@@ -510,18 +596,11 @@ def send_telegram(message: str) -> None:
 TOPIC_SYSTEM_PROMPT = """You are the content strategist for Hornsby Chiropractor, \
 a chiropractic clinic in Hornsby, NSW, Australia (author: Andy Lee).
 
-The clinic's central focus is disc-related neck and lower back pain, sciatica and pain \
-that travels into an arm or leg. It also sees neck pain, lower back pain, headaches with \
-neck or shoulder symptoms, shoulder pain including frozen shoulder, and pain in the knee, \
-hip, elbow (including tennis and golfer's elbow), wrist (including De Quervain's \
-tenosynovitis) and foot (including plantar fasciitis).
-
 Suggest ONE new blog post topic for local patients. Requirements:
-- A specific, long-tail question or how-to search phrase that a real patient would \
-type into Google (e.g. "sitting with a herniated disc at work", "sciatica pain when getting out of bed").
-- It MUST belong to the focus cluster named at the end of this brief, and centre on a \
-musculoskeletal pain or movement problem the clinic sees. Do NOT choose general fitness, \
-diet or wellness topics without a clear pain or movement focus.
+- A specific question or how-to search phrase of at most 15 words that a patient might type into Google.
+- Stay within the focus cluster at the end. Name the relevant condition, movement or care decision.
+- Address a concrete patient problem about musculoskeletal health, mobility, assessment or options for care.
+- Avoid general wellness, diet and unrelated fitness. Do not assume a diagnosis or promise treatment results.
 - It must NOT be substantially similar to any of the already-published topics listed below.
 - Vary the symptom, activity and search intent instead of producing another minor rewrite of a common topic.
 - Use "Hornsby" only for a genuinely local-intent topic, not as a keyword added to every title.
@@ -557,6 +636,8 @@ reference link to a trustworthy source: PubMed/NCBI (pubmed.ncbi.nlm.nih.gov), C
 after the sentence they support (e.g. ...as shown in a Cochrane review (<a href="https://...">Cochrane, 2021</a>).).
 - NEVER invent numbers, percentages or effect sizes. If unsure of exact figures, phrase \
 qualitatively and still cite a real, well-known source URL you are confident exists.
+- Explain relevant limits, alternatives and when to seek appropriate medical care. Never imply that
+chiropractic care is indicated for every topic or invent services, fees, clinic policies or clearances.
 - Do not add a disclaimer inside html_body; the page template adds the standard clinical disclaimer.
 
 SEARCH INTENT AND SEO — NATURAL, NEVER STUFFED:
@@ -615,6 +696,8 @@ def _openai_headers() -> dict[str, str]:
 
 def _response_text(data: dict) -> str:
     """Collect output_text parts without assuming a fixed output-array position."""
+    if (data.get("incomplete_details") or {}).get("reason") == "max_output_tokens":
+        raise OpenAIError("OpenAI reached max_output_tokens before completing the response")
     chunks: list[str] = []
     for item in data.get("output", []):
         if item.get("type") != "message":
@@ -736,6 +819,35 @@ def _normalise_for_match(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", clean_visible_text(text).lower()))
 
 
+def _word_sequences(body: str) -> set[tuple[str, ...]]:
+    """Distinct five-word sequences, insensitive to markup, punctuation and case."""
+    words = _normalise_for_match(body).split()
+    return {tuple(words[i:i + 5]) for i in range(len(words) - 4)}
+
+
+def duplicate_post_slug(article: dict, existing: list[str]) -> str | None:
+    """Check one draft against published articles before generating any images."""
+    slug = slugify(article["slug"] or article["title"])
+    if slug in existing:
+        return slug
+    title = _normalise_for_match(article["title"])
+    draft = _word_sequences(article["html_body"])
+    for previous in existing:
+        page = (BLOG_DIR / previous / "index.html").read_text(encoding="utf-8")
+        heading = re.search(r"<h1\b[^>]*>(.*?)</h1>", page, re.I | re.S)
+        if heading and title == _normalise_for_match(heading.group(1)):
+            return previous
+        body = re.search(r"<article\b[^>]*>(.*?)</article>", page, re.I | re.S)
+        if not body or not draft:
+            continue
+        # Require extensive verbatim reuse from a single article. Shared safety
+        # notes, headings and short phrases alone should not disqualify a post.
+        overlap = draft & _word_sequences(body.group(1))
+        if len(overlap) >= 0.80 * len(draft):
+            return previous
+    return None
+
+
 def _normalise_candidate_url(url: str) -> str:
     url = html.unescape(url.strip())
     if url.startswith("/"):
@@ -817,12 +929,12 @@ def article_seo_issues(article: dict, allowed_urls: set[str]) -> list[str]:
     return issues
 
 
-def pick_topic(existing_slugs: list[str]) -> tuple[str, bool]:
+def pick_topic(existing_slugs: list[str], *, focus: dict | None = None) -> tuple[str, bool]:
     """Returns (topic, from_ai)."""
     if TOPIC_INPUT:
         return TOPIC_INPUT, False
     existing_list = "\n".join(f"- {s}" for s in existing_slugs) or "- (none yet)"
-    cluster = choose_focus_cluster()
+    cluster = focus or choose_focus_cluster()
     log(f"Focus cluster: {cluster['name']}")
     prompt = (
         TOPIC_SYSTEM_PROMPT
@@ -831,7 +943,8 @@ def pick_topic(existing_slugs: list[str]) -> tuple[str, bool]:
         + "\n".join(f"- {slug}" for slug in sorted(RETIRED_POST_SLUGS))
         + f"\n\nFocus cluster for this post: {cluster['name']} ({cluster['brief']})."
     )
-    raw = openai_generate(prompt, max_output_tokens=256).strip().strip('"').strip()
+    # The old 256-token limit sometimes ran out before any visible topic was returned.
+    raw = openai_generate(prompt, max_output_tokens=2048).strip().strip('"').strip()
     if len(raw.split()) > 15:  # sanity check
         raw = " ".join(raw.split()[:12])
     if not raw:
@@ -1354,6 +1467,8 @@ def build_related_articles_html(article: dict, max_count: int = 3) -> str:
         f"{article.get('slug', '')} {article.get('title', '')} {article.get('category', '')} "
         f"{article.get('primary_keyword', '')}"
     )
+    if not clusters and article.get("focus") in TOPICS_BY_NAME:
+        clusters = [TOPICS_BY_NAME[article["focus"]]]
     if not related and not clusters:
         return ""
     lines = [
@@ -1369,7 +1484,8 @@ def build_related_articles_html(article: dict, max_count: int = 3) -> str:
         )
         lines.append('          </ul>')
     if clusters:
-        cluster = clusters[0]
+        # e.g. retain the low-back service link for pregnancy-related low back pain.
+        cluster = next((c for c in clusters if c["url"] != "/services/"), clusters[0])
         lines.append(
             '          <p class="related-service">At the clinic: '
             f'<a href="{cluster["url"]}">{html.escape(cluster["label"])}</a></p>'
@@ -1392,7 +1508,7 @@ PAGE_TEMPLATE = """<!doctype html>
       name="description"
       content="{meta_description}"
     >
-    <link rel="canonical" href="{canonical}">
+    {focus_meta}<link rel="canonical" href="{canonical}">
     <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
     <meta property="og:type" content="article">
     <meta property="og:title" content="{og_title}">
@@ -1646,6 +1762,10 @@ def write_post_page(article: dict, images: list[dict], chrome: str, footer: str 
 
     page = PAGE_TEMPLATE.format(
         seo_title=html.escape(seo_title),
+        focus_meta=(
+            f'<meta name="blog-topic-cluster" content="{html.escape(article["focus"])}">\n    '
+            if article.get("focus") in TOPICS_BY_NAME else ""
+        ),
         meta_description=html.escape(meta_description),
         canonical=canonical,
         og_title=html.escape(article["title"]),
@@ -1949,16 +2069,22 @@ def run_pipeline() -> tuple[str, str]:
     existing = extract_existing_topics()
 
     log("Picking topic...")
-    topic, from_ai = pick_topic(existing)
+    focus = None if TOPIC_INPUT else choose_focus_cluster()
+    topic, from_ai = pick_topic(existing, focus=focus)
     log(f'Topic{" (AI)" if from_ai else " (manual)"}: {topic}')
 
     log(f"Generating article with {OPENAI_MODEL}...")
     article = generate_article(topic)
+    if from_ai and focus:
+        article["focus"] = focus["name"]
 
-    # Deduplicate slug against existing folders.
+    # Avoid publishing automatic repeats under a numbered URL. Preserve the
+    # owner's existing manual-topic behaviour and block retired URLs in both modes.
     base_slug = slugify(article["slug"] or article["title"])
     if base_slug in RETIRED_POST_SLUGS:
         raise ValueError(f"Cannot republish an owner-removed article: {base_slug}")
+    if from_ai and (duplicate := duplicate_post_slug(article, existing)):
+        raise ValueError(f"Automatic draft duplicates /blog/{duplicate}/. Stopped before image generation.")
     slug = base_slug
     n = 2
     while slug == "page" or (slug in existing and (BLOG_DIR / slug).exists()):
@@ -2082,7 +2208,7 @@ def dry_run() -> int:
     assert matching_topic_clusters("sitting with a herniated disc at work")[0]["url"].endswith(
         "/disc-pain-treatment-hornsby/"
     ), "disc topics must map to the disc service page"
-    assert not matching_topic_clusters("relieve shin splints when running"), (
+    assert not matching_topic_clusters("healthy lunch recipes for a picnic"), (
         "topics outside the core clusters must not map to a service page"
     )
     for phrase, cluster_name in (
