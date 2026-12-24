@@ -239,10 +239,11 @@
               <button class="route-pin" type="button" data-pin aria-label="1번: 분수대에서 출발"><span>1</span></button>
               <button class="route-pin" type="button" data-pin aria-label="2번: 잔디 광장 지나기"><span>2</span></button>
               <button class="route-pin" type="button" data-pin aria-label="3번: 상점가 따라 직진"><span>3</span></button>
-              <button class="route-pin" type="button" data-pin aria-label="4번: 아치형 입구 찾기"><span>4</span></button>
-              <button class="route-pin" type="button" data-pin aria-label="5번: East Entrance 유리문"><span>5</span></button>
-              <button class="route-pin" type="button" data-pin aria-label="6번: 계단 올라오기"><span>6</span></button>
-              <button class="route-pin" type="button" data-pin aria-label="7번: 클리닉 도착"><span>7</span></button>
+              <button class="route-pin is-skip" type="button" data-pin aria-label="4번: West Entrance는 지나치세요"><span>4</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="5번: 아치형 입구 찾기"><span>5</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="6번: East Entrance 유리문"><span>6</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="7번: 계단 올라오기"><span>7</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="8번: 클리닉 도착"><span>8</span></button>
               <p class="route-loading">3D 모형을 불러오는 중…</p>
             </div>
             <div class="route-bar">
@@ -277,10 +278,16 @@
                 <span>상점을 왼쪽에 두고 유리 처마 아래로 걸어오세요.</span>
               </button>
             </li>
+            <li class="is-skip">
+              <button type="button" data-step>
+                <strong>West Entrance는 지나치세요</strong>
+                <span>‘West Entrance’라고 적힌 사각형 입구가 먼저 보입니다. 이곳으로 들어가지 마시고, 아치형 East Entrance까지 계속 걸어오세요.</span>
+              </button>
+            </li>
             <li>
               <button type="button" data-step>
                 <strong>아치형 입구 찾기</strong>
-                <span>‘the momos’ 식당을 지나면 바로 왼쪽에 아치형 입구가 있습니다.</span>
+                <span>‘the momos’ 식당을 지나면 바로 왼쪽에 보이는 아치형 입구가 East Entrance입니다. 이쪽으로 들어오세요.</span>
               </button>
             </li>
             <li>
@@ -344,6 +351,10 @@
             <p>
               '43A Florence Street East Entrance'라고 표시된 입구를 찾으세요. 계단을 올라가
               유리문으로 들어오시면 됩니다.
+            </p>
+            <p>
+              ‘West Entrance’라고 적힌 사각형 입구가 먼저 보이지만, 그곳은 지나쳐서 아치형
+              입구로 들어오세요.
             </p>
           </div>
         </article>

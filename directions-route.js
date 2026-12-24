@@ -63,7 +63,7 @@
   function go(index) {
     const fromAbove = current === null;
     act(index, () =>
-      fromAbove && index < 4 && !reducedMotion.matches
+      fromAbove && index < scene.outdoor && !reducedMotion.matches
         ? scene.descend(index)
         : cut(() => scene.show(index))
     );
@@ -78,11 +78,18 @@
 
   function placePins(mode) {
     if (mode !== "overview") return;
+    const spots = pins.map((pin, i) => scene.pin(i));
     pins.forEach((pin, i) => {
-      const { x, y } = scene.pin(i);
-      // The indoor stops share one spot on the street, so stack them above the entrance.
-      const lift = i > 3 ? (i - 3) * 38 : 0;
-      pin.style.transform = `translate(${x}px, ${y - lift}px) translate(-50%, -50%)`;
+      let { x, y } = spots[i];
+      if (i >= scene.outdoor) {
+        // The indoor stops share one spot on the street, so stack them above the entrance.
+        y -= (i - scene.outdoor + 1) * 38;
+      } else if (pin.classList.contains("is-skip") && Math.hypot(x - spots[i - 1].x, y - spots[i - 1].y) < 42) {
+        // On a phone the West Entrance sits too close to its neighbours; set its pin on the road.
+        x += 24;
+        y += 38;
+      }
+      pin.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     });
   }
 

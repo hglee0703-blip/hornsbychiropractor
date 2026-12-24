@@ -18,18 +18,22 @@ const ROUTE = [
   { at: [52, -1], look: [76, 2.2, -5.5] },
   { at: [66, -4], look: [82, 2.3, -6.4] },
   { at: [73, -5.4], look: [95, 2.3, -6.6], stop: 2 },
-  { at: [85, -5.4], look: [103, 2.1, -6.8] },
-  { at: [93.4, -4.7], look: [98.2, 1.7, -8.4], stop: 3 },
-  { at: [97.9, -5.6], look: [98, 2.35, -11.5], stop: 4 },
+  { at: [76.4, -4.2], look: [87, 2, -7.4] },
+  { at: [80.2, -3.1], look: [82.35, 1.8, -8.2], stop: 3 },
+  { at: [85, -4.6], look: [98, 2.1, -6.9] },
+  { at: [93.4, -4.7], look: [98.2, 1.7, -8.4], stop: 4 },
+  { at: [97.9, -5.6], look: [98, 2.35, -11.5], stop: 5 },
   { at: [97.7, -9.9], look: [97.9, 2.6, -14] },
-  { at: [97.8, -12.2], look: [98.05, 2.45, -16], stop: 5 },
+  { at: [97.8, -12.2], look: [98.05, 2.45, -16], stop: 6 },
   { at: [98, -15.3], look: [100.3, 3.7, -16.2] },
   { at: [99.4, -15.9], look: [102, 4.5, -15.6] },
   { at: [101, -15.5], look: [101, 5.1, -12] },
   { at: [101, -12.4], look: [101.4, 5.5, -9] },
   { at: [101.4, -11], look: [105, 5.5, -11.4] },
-  { at: [103, -10.4], look: [103.95, 5.45, -12], stop: 6 },
+  { at: [103, -10.4], look: [103.95, 5.45, -12], stop: 7 },
 ];
+const WEST = { stop: 3, x: 81.5 }; // the square doorway people should walk past
+const ARCHWAY = 4; // last stop out on the street
 
 const clamp = T.MathUtils.clamp;
 const ramp = (v, a, b, y0, y1) => y0 + (y1 - y0) * clamp((v - a) / (b - a), 0, 1);
@@ -390,13 +394,14 @@ function buildWorld(scene, onImage) {
     box(x0, x1, 2.3, 2.36, SHOPS - 0.32, SHOPS - 0.16, M.white);
     for (let x = x0 + 1.4; x < x1 - 1; x += 3) box(x, x + 1.5, 5.4, 7, SHOPS - 0.05, SHOPS + 0.03, M.glass);
   };
-  facade(70, 95);
+  facade(70, 80.3);
+  facade(83, 95);
   facade(101, 134);
   box(70, 134, 8.4, 8.7, -30, SHOPS + 0.15, M.roof);
   box(69.8, 70.1, 0, 8.4, -30, SHOPS, M.cream);
   box(133.8, 134, 0, 8.4, -30, SHOPS, M.cream);
   box(70, 134, 0, 8.4, -30, -29.7, M.cream);
-  for (const x of [72, 82.6, 94.6, 101.4, 111]) {
+  for (const x of [72, 82.72, 94.6, 101.4, 111]) {
     add(new T.CylinderGeometry(0.09, 0.09, 4, 8), M.steel, x, 2, SHOPS + 0.14);
     box(x - 0.17, x + 0.17, 0, 1.15, SHOPS, SHOPS + 0.34, M.yellow);
   }
@@ -413,9 +418,9 @@ function buildWorld(scene, onImage) {
   }
   // Hanging signs, as passed on the walk
   const signs = [
-    [77, "HORNSBY INDIAN BAZAAR", "#f4f2ea", "#1d1d1d", "700 52px Georgia"],
-    [80.4, "HORNSBY INDIAN BAZAAR", "#f4f2ea", "#1d1d1d", "700 52px Georgia"],
-    [84, "HORNSBY OPTICAL", "#3f7f93", "#ffffff", "700 62px Arial"],
+    [75.2, "HORNSBY INDIAN BAZAAR", "#f4f2ea", "#1d1d1d", "700 52px Georgia"],
+    [78.6, "HORNSBY INDIAN BAZAAR", "#f4f2ea", "#1d1d1d", "700 52px Georgia"],
+    [83.2, "HORNSBY OPTICAL", "#3f7f93", "#ffffff", "700 62px Arial"],
     [88, "the momos", "#f4f2ea", "#1d1d1d", "700 86px Georgia"],
     [91.4, "the momos", "#16191c", "#ffffff", "700 86px Georgia"],
     [106, "", "#f4f2ea", "#1d1d1d", "700 60px Arial"],
@@ -453,6 +458,63 @@ function buildWorld(scene, onImage) {
       }
     }
   );
+
+  // ---- West Entrance: a plain square doorway, passed before the archway -------------
+  box(80.3, 80.6, 0, 8.4, SHOPS - 0.3, SHOPS, M.cream);
+  box(82.4, 83, 0, 8.4, SHOPS - 0.3, SHOPS, M.cream);
+  box(80.6, 82.4, 2.95, 8.4, SHOPS - 0.3, SHOPS, M.cream);
+  for (let i = 0; i < 3; i += 1) {
+    const z = -8.15 - i * 0.32;
+    room(80.6, 82.4, 0, 0.16 * (i + 1), -11, z, M.wallWarm);
+    room(80.6, 82.4, 0.16 * (i + 1) - 0.035, 0.16 * (i + 1) + 0.004, z - 0.05, z + 0.012, M.frame);
+  }
+  room(80.45, 80.6, 0, 3.1, -11, -8.3, M.wallWarm);
+  room(82.4, 82.55, 0, 1.45, -11, -8.3, indoor("#93857a"));
+  room(82.4, 82.55, 1.45, 1.9, -11, -8.3, indoor("#a9c4d8"));
+  room(82.4, 82.55, 1.9, 3.1, -11, -8.3, indoor("#4f7fb0"));
+  room(80.45, 82.55, 2.95, 3.1, -11, -8.3, M.ceiling);
+  room(80.45, 82.55, 0, 3.1, -11.1, -10.9, indoor("#9a6a45"));
+  for (const x of [80.72, 81.54]) {
+    room(x, x + 0.74, 0.48, 2.42, -10.92, -10.86, M.frame);
+    room(x + 0.07, x + 0.67, 0.6, 2.34, -10.88, -10.84, M.dark);
+  }
+  plane(1.5, 0.36, label("West Entrance", {
+    bg: "#d5d8d6", fg: "#20242a", w: 640, h: 154, font: "700 82px Georgia",
+  }), WEST.x, 2.68, -10.82);
+
+  // Round guide badges that always face the viewer: not this door, come in here
+  const badge = (color, x, y, z, strokes) => {
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(0.9, 0.9),
+      new T.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        map: canvasTexture(256, 256, (c) => {
+          c.beginPath();
+          c.arc(128, 128, 118, 0, Math.PI * 2);
+          c.fillStyle = color;
+          c.fill();
+          c.lineWidth = 12;
+          c.strokeStyle = "#ffffff";
+          c.stroke();
+          c.lineWidth = 30;
+          c.lineCap = c.lineJoin = "round";
+          for (const points of strokes) {
+            c.beginPath();
+            points.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+            c.stroke();
+          }
+        }),
+      })
+    );
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+    return mesh;
+  };
+  const badges = [
+    badge("#c0271d", WEST.x, 1.45, SHOPS + 0.25, [[[84, 84], [172, 172]], [[172, 84], [84, 172]]]),
+    badge("#2f8f3a", 98, 2.7, SHOPS + 0.3, [[[74, 132], [112, 170], [184, 90]]]),
+  ];
 
   // ---- Archway and entrance -----------------------------------------------------
   const wall = new T.Shape();
@@ -641,7 +703,7 @@ function buildWorld(scene, onImage) {
   };
   image.src = "/assets/hornsby-logo-cropped.png";
 
-  return { entranceDoor };
+  return { entranceDoor, badges };
 }
 
 // Fuse everything that shares a material, so the whole street takes a few dozen draw calls.
@@ -700,7 +762,7 @@ export function createScene(canvas, { onFrame, onState }) {
   scene.add(sun, sun.target);
 
   const camera = new T.PerspectiveCamera(50, 1, 0.12, 900);
-  const { entranceDoor } = buildWorld(scene, () => draw());
+  const { entranceDoor, badges } = buildWorld(scene, () => draw());
   mergeStatic(scene);
 
   // ---- Route curves --------------------------------------------------------------------
@@ -742,7 +804,7 @@ export function createScene(canvas, { onFrame, onState }) {
   const arrowGeometry = new T.ShapeGeometry(arrowShape);
   arrowGeometry.rotateX(-Math.PI / 2);
   const arrowSpots = [];
-  const lastArrow = stops[6] - 0.012;
+  const lastArrow = stops[stops.length - 1] - 0.012;
   for (let i = 0, from = null; i <= SAMPLES * 3; i += 1) {
     const u = i / (SAMPLES * 3);
     if (u > lastArrow) break;
@@ -771,7 +833,7 @@ export function createScene(canvas, { onFrame, onState }) {
   // Bold line for the bird's-eye view, drawn over everything
   const linePoints = [];
   for (let i = 0; i <= 90; i += 1) {
-    const p = walkCurve.getPoint((stops[4] * i) / 90);
+    const p = walkCurve.getPoint((stops[ARCHWAY + 1] * i) / 90);
     linePoints.push(new T.Vector3(p.x, 0.5, p.z));
   }
   const line = new T.Mesh(
@@ -792,8 +854,9 @@ export function createScene(canvas, { onFrame, onState }) {
   let queued = 0;
   const probe = new T.PerspectiveCamera();
   const pinSpot = (index) => {
-    const p = walkCurve.getPoint(stops[Math.min(index, 3)]);
-    return index === 0 ? new T.Vector3(0, 1, 0) : p.setY(1);
+    if (index === 0) return new T.Vector3(0, 1, 0);
+    if (index === WEST.stop) return new T.Vector3(WEST.x, 1, SHOPS + 0.4);
+    return walkCurve.getPoint(stops[Math.min(index, ARCHWAY)]).setY(1);
   };
   const eyeNow = new T.Vector3();
   const lookNow = new T.Vector3();
@@ -822,7 +885,7 @@ export function createScene(canvas, { onFrame, onState }) {
         probe.position.copy(eye);
         probe.lookAt(look);
         probe.updateMatrixWorld();
-        const spots = [0, 1, 2, 3].map((i) => pinSpot(i).project(probe));
+        const spots = [0, 1, 2, 3, 4].map((i) => pinSpot(i).project(probe));
         const xs = spots.map((p) => p.x);
         const ys = spots.map((p) => p.y);
         const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -858,6 +921,10 @@ export function createScene(canvas, { onFrame, onState }) {
     const near = eyeNow.x > 96 && eyeNow.x < 99.5 && eyeNow.z < -8.2 ? clamp((-8.2 - eyeNow.z) / 1.5, 0, 1) : 0;
     entranceDoor.rotation.y = -near * 1.6;
     const high = eyeNow.y > 14;
+    for (const mark of badges) {
+      mark.quaternion.copy(camera.quaternion);
+      mark.visible = !high && mark.position.distanceTo(eyeNow) > 3;
+    }
     line.visible = high;
     arrows.visible = !high;
     renderer.render(scene, camera);
@@ -888,7 +955,7 @@ export function createScene(canvas, { onFrame, onState }) {
   };
 
   const api = {
-    count: stops.length,
+    outdoor: ARCHWAY + 1,
     resize(w, h) {
       width = w;
       height = h;
