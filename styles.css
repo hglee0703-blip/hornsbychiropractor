@@ -983,18 +983,17 @@ body.home-screen-prompt-open .whatsapp-float {
 
 .route {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  grid-template-areas:
-    "intro view"
-    "map view"
-    "steps view"
-    "note view";
-  grid-template-rows: auto auto auto 1fr;
-  gap: 20px clamp(24px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   padding: clamp(18px, 3vw, 28px);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.route h2 {
+  margin: 4px 0 8px;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
 }
 
 .route p {
@@ -1002,175 +1001,128 @@ body.home-screen-prompt-open .whatsapp-float {
   color: var(--muted);
 }
 
-.route-intro {
-  grid-area: intro;
+.route-player,
+.route-loading {
+  display: none;
 }
 
-.route-intro h2 {
-  margin: 4px 0 8px;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-}
-
-.route-map {
-  position: relative;
-  grid-area: map;
-  align-self: start;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.route-map svg {
+.route.is-ready .route-player {
   display: block;
-  width: 100%;
-  height: auto;
-}
-
-.route-map text {
-  fill: #52616d;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.route-map .route-small {
-  font-size: 17px;
-}
-
-.route-ground {
-  fill: #f7f9fa;
-}
-
-.route-mall {
-  fill: #d5e4cb;
-}
-
-.route-building {
-  fill: #dfe5e9;
-}
-
-.route-road {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 20;
-}
-
-.route-inside {
-  fill: #ffffff;
-  stroke: #b9c6cf;
-  stroke-width: 1.5;
-}
-
-.route-path {
-  fill: none;
-  stroke: #8fa3b3;
-  stroke-width: 6;
-  stroke-dasharray: 2 11;
-  stroke-linecap: round;
-}
-
-.route-path-done {
-  stroke: var(--accent-dark);
-  stroke-linecap: butt;
-}
-
-.route-walker path {
-  fill: var(--navy);
-  opacity: 0.22;
-}
-
-.route-walker circle {
-  fill: var(--navy);
-  stroke: #ffffff;
-  stroke-width: 3;
-}
-
-.route-pin {
-  position: absolute;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-}
-
-.route-pin span {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  color: var(--navy);
-  font: 700 0.9rem/1 Arial, Helvetica, sans-serif;
-  background: #ffffff;
-  border: 2px solid var(--navy);
-  border-radius: 50%;
-  transition: transform 160ms ease;
-}
-
-.route-pin.is-done span {
-  color: #ffffff;
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-}
-
-.route-pin.is-current span {
-  color: #ffffff;
-  background: var(--navy);
-  transform: scale(1.25);
-}
-
-.route-view {
-  position: relative;
-  grid-area: view;
-  align-self: start;
+  scroll-margin-top: 150px;
   overflow: hidden;
   background: #0b1a29;
   border-radius: 14px;
 }
 
-.route-view video {
+.route-stage {
+  position: relative;
+  height: clamp(420px, 46vw, 620px);
+  overflow: hidden;
+  background: #cfe4f2;
+}
+
+.route-stage canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 272 / 484;
-  object-fit: cover;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 180ms ease;
+}
+
+.route-stage canvas:active {
+  cursor: grabbing;
+}
+
+.route-stage.is-cutting canvas {
+  opacity: 0;
+}
+
+.route-stage.is-loading .route-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.route-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.route-stage[data-mode="overview"] .route-pin {
+  display: grid;
+}
+
+.route-pin span {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #ffffff;
+  font: 700 1rem/1 Arial, Helvetica, sans-serif;
+  background: var(--navy);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(7, 30, 55, 0.4);
+}
+
+.route-pin:hover span {
+  background: var(--accent-dark);
+}
+
+.route-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 28px;
+  min-height: 104px;
+  padding: 16px 20px;
 }
 
 .route-caption {
-  display: none;
-}
-
-.route.is-ready .route-caption {
-  display: grid;
-  gap: 12px;
-  min-height: 190px;
-  padding: 14px 16px 16px;
-  align-content: space-between;
+  order: -1;
 }
 
 .route-caption p {
   color: #dbe5ec;
-  font-size: 0.95rem;
   line-height: 1.5;
 }
 
 .route-caption .route-title {
   color: #ffffff;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
+.route-caption [data-route-count] {
+  margin-right: 6px;
+  color: #a9cf8f;
+}
+
+.route-caption [data-route-count]:empty {
+  display: none;
+}
+
 .route-controls {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  display: flex;
   gap: 8px;
 }
 
 .route-controls button {
   min-height: 46px;
+  padding: 0 18px;
   color: #ffffff;
   font: 700 1rem/1.2 Arial, Helvetica, sans-serif;
   background: transparent;
@@ -1180,6 +1132,7 @@ body.home-screen-prompt-open .whatsapp-float {
 }
 
 .route-controls button:last-child {
+  min-width: 140px;
   background: var(--accent-dark);
   border-color: var(--accent-dark);
 }
@@ -1191,7 +1144,6 @@ body.home-screen-prompt-open .whatsapp-float {
 
 .route-steps {
   display: grid;
-  grid-area: steps;
   grid-template-columns: 1fr 1fr;
   gap: 4px 16px;
   margin: 0;
@@ -1215,6 +1167,10 @@ body.home-screen-prompt-open .whatsapp-float {
   counter-increment: route;
 }
 
+.route:not(.is-ready) .route-steps button {
+  pointer-events: none;
+}
+
 .route-steps button::before {
   grid-row: 1 / 3;
   color: var(--accent-dark);
@@ -1232,6 +1188,11 @@ body.home-screen-prompt-open .whatsapp-float {
   background: var(--soft);
 }
 
+.route-stage canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
 .route-pin:focus-visible,
 .route-steps button:focus-visible,
 .route-controls button:focus-visible {
@@ -1239,42 +1200,40 @@ body.home-screen-prompt-open .whatsapp-float {
   outline-offset: 2px;
 }
 
-.route-note {
-  grid-area: note;
+.route .route-note {
   font-size: 0.85rem;
 }
 
 @media (max-width: 980px) {
-  .route {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "map" "view" "steps" "note";
-    grid-template-rows: none;
-    gap: 14px;
-  }
-
-  .route-view {
-    width: 100%;
-    max-width: 440px;
-    justify-self: center;
-  }
-
-  .route.is-ready .route-view video {
-    aspect-ratio: 1;
-    object-position: center 20%;
+  .route.is-ready .route-player {
+    scroll-margin-top: 12px;
   }
 
   /* Buttons sit right under the view, clear of the floating chat buttons. */
-  .route.is-ready .route-caption {
-    min-height: 190px;
+  .route-stage {
+    height: min(118vw, 56vh, 520px);
+    min-height: 340px;
+  }
+
+  .route-bar {
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
+    min-height: 196px;
+    padding: 14px;
   }
 
-  .route-controls {
-    order: -1;
+  .route-caption {
+    order: 0;
+    padding-right: 48px;
   }
 
-  .route-caption [aria-live] {
-    padding-right: 44px;
+  .route-controls button {
+    padding: 0 12px;
+  }
+
+  .route-controls button:last-child {
+    flex: 1;
+    min-width: 0;
   }
 
   .route-steps {
@@ -1282,15 +1241,8 @@ body.home-screen-prompt-open .whatsapp-float {
   }
 }
 
-@media (max-width: 600px) {
-  .route-map text,
-  .route-map .route-small {
-    font-size: 21px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .route-pin span {
+  .route-stage canvas {
     transition: none;
   }
 }

@@ -1,174 +1,163 @@
-// Interactive walking route on the directions pages.
-// Tap a stop to see the view from there; "next" plays the walk to the following stop.
+// Interactive 3D walking route on the directions pages.
+// The model itself lives in directions-scene.js and only loads when it is about to be seen.
 (() => {
   const root = document.querySelector("[data-route]");
   if (!root) return;
 
-  const video = root.querySelector("video");
-  const steps = [...root.querySelectorAll("[data-time]")];
+  const stage = root.querySelector("[data-route-stage]");
+  const canvas = root.querySelector("canvas");
+  const steps = [...root.querySelectorAll("[data-step]")];
   const pins = [...root.querySelectorAll("[data-pin]")];
-  const path = root.querySelector("[data-route-path]");
-  const done = root.querySelector("[data-route-done]");
-  const walker = root.querySelector("[data-route-walker]");
   const count = root.querySelector("[data-route-count]");
   const title = root.querySelector("[data-route-title]");
   const text = root.querySelector("[data-route-text]");
+  const overview = root.querySelector("[data-route-overview]");
   const prev = root.querySelector("[data-route-prev]");
   const next = root.querySelector("[data-route-next]");
-  const times = steps.map((step) => Number(step.dataset.time));
+  const intro = { title: title.textContent, text: text.textContent };
   const last = steps.length - 1;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const total = path.getTotalLength();
-  const lengths = pins.map((pin) => lengthAt(Number(pin.dataset.x), Number(pin.dataset.y)));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  let current = 0;
-  let target = null;
-  let frame = 0;
-  let ready = null;
-  let request = 0;
+  let scene = null;
+  let current = null; // null while looking from above
+  let busy = false;
 
-  // Distance along the drawn path that is closest to a pin.
-  function lengthAt(x, y) {
-    let best = 0;
-    let bestDistance = Infinity;
-    for (let l = 0; l <= total; l += 2) {
-      const point = path.getPointAtLength(l);
-      const distance = Math.hypot(point.x - x, point.y - y);
-      if (distance < bestDistance) {
-        best = l;
-        bestDistance = distance;
-      }
-    }
-    return best;
-  }
-
-  // Jumping around needs a seekable file, so hold the whole (1 MB) clip in memory
-  // rather than relying on the server supporting range requests.
-  function load() {
-    if (!ready) {
-      ready = (async () => {
-        try {
-          const response = await fetch(video.currentSrc || video.querySelector("source").src);
-          if (!response.ok) throw new Error(String(response.status));
-          video.src = URL.createObjectURL(await response.blob());
-        } catch {
-          video.preload = "auto";
-        }
-        if (video.readyState < 2) {
-          video.load();
-          await new Promise((resolve) => {
-            video.addEventListener("loadeddata", resolve, { once: true });
-            video.addEventListener("error", resolve, { once: true });
-          });
-        }
-      })();
-    }
-    return ready;
-  }
-
-  function moveWalker(length) {
-    const point = path.getPointAtLength(length);
-    // Face the way we have just been walking (or, at the start, the way ahead).
-    const ahead = path.getPointAtLength(Math.max(4, length));
-    const behind = path.getPointAtLength(Math.max(0, length - 4));
-    const angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI;
-    walker.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
-    done.style.strokeDasharray = `${length} ${total}`;
-  }
-
-  function show(index) {
-    current = index;
+  function render() {
+    const above = current === null;
     steps.forEach((step, i) => {
-      if (i === index) step.setAttribute("aria-current", "step");
+      if (i === current) step.setAttribute("aria-current", "step");
       else step.removeAttribute("aria-current");
     });
-    pins.forEach((pin, i) => {
-      pin.classList.toggle("is-current", i === index);
-      pin.classList.toggle("is-done", i < index);
-    });
-    count.textContent = `${index + 1} / ${steps.length}`;
-    title.textContent = steps[index].querySelector("strong").textContent;
-    text.textContent = steps[index].querySelector("span").textContent;
-    prev.disabled = index === 0;
-    next.textContent = index === last ? next.dataset.restart : next.dataset.next;
+    count.textContent = above ? "" : `${current + 1} / ${steps.length}`;
+    title.textContent = above ? intro.title : steps[current].querySelector("strong").textContent;
+    text.textContent = above ? intro.text : steps[current].querySelector("span").textContent;
+    overview.disabled = busy || above;
+    prev.disabled = busy || above || current === 0;
+    next.disabled = busy;
+    next.textContent = above ? next.dataset.start : current === last ? next.dataset.restart : next.dataset.next;
   }
 
-  function stop() {
-    cancelAnimationFrame(frame);
-    target = null;
-    video.pause();
-    root.classList.remove("is-walking");
-  }
-
-  async function jump(index) {
-    const id = ++request;
-    stop();
-    show(index);
-    moveWalker(lengths[index]);
-    await load();
-    if (id === request) video.currentTime = times[index];
-  }
-
-  async function walk(index) {
-    if (reducedMotion.matches) return jump(index);
-    const id = ++request;
-    const from = current;
-    stop();
-    show(index);
-    root.classList.add("is-walking");
-    await load();
-    if (id !== request) return;
-    target = index;
-    // Start from the exact stop, unless we were already part-way along.
-    if (video.currentTime < times[from] || video.currentTime > times[index]) {
-      video.currentTime = times[from];
-    }
-    video.playbackRate = 0.6;
+  async function act(index, move) {
+    if (!scene || busy) return;
+    busy = true;
+    current = index;
+    render();
     try {
-      await video.play();
-    } catch {
-      if (id === request) jump(index);
-      return;
+      await move();
+    } finally {
+      busy = false;
+      render();
     }
-    if (id === request) frame = requestAnimationFrame(tick);
   }
 
-  function tick() {
-    if (target === null) return;
-    const now = video.currentTime;
-    if (now >= times[target] || video.ended) {
-      const arrived = target;
-      stop();
-      moveWalker(lengths[arrived]);
-      return;
-    }
-    let segment = 0;
-    while (segment < last - 1 && times[segment + 1] <= now) segment += 1;
-    const share = (now - times[segment]) / (times[segment + 1] - times[segment]);
-    moveWalker(lengths[segment] + (lengths[segment + 1] - lengths[segment]) * share);
-    frame = requestAnimationFrame(tick);
+  // Blink to the new view, for jumps that would otherwise fly through walls.
+  async function cut(change) {
+    if (reducedMotion.matches) return change();
+    stage.classList.add("is-cutting");
+    await wait(180);
+    change();
+    stage.classList.remove("is-cutting");
   }
 
-  steps.forEach((step, i) => step.addEventListener("click", () => jump(i)));
-  pins.forEach((pin, i) => pin.addEventListener("click", () => jump(i)));
-  prev.addEventListener("click", () => jump(Math.max(0, current - 1)));
-  next.addEventListener("click", () => (current === last ? jump(0) : walk(current + 1)));
-
-  video.removeAttribute("controls");
-  root.classList.add("is-ready");
-  show(0);
-  moveWalker(lengths[0]);
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          load();
-        }
-      },
-      { rootMargin: "300px" }
+  function go(index) {
+    const fromAbove = current === null;
+    act(index, () =>
+      fromAbove && index < 4 && !reducedMotion.matches
+        ? scene.descend(index)
+        : cut(() => scene.show(index))
     );
-    observer.observe(root);
   }
+
+  function forward() {
+    if (current === null) return go(0);
+    if (current === last) return go(0);
+    const index = current + 1;
+    act(index, () => (reducedMotion.matches ? cut(() => scene.show(index)) : scene.walk(index)));
+  }
+
+  function placePins(mode) {
+    if (mode !== "overview") return;
+    pins.forEach((pin, i) => {
+      const { x, y } = scene.pin(i);
+      // The indoor stops share one spot on the street, so stack them above the entrance.
+      const lift = i > 3 ? (i - 3) * 38 : 0;
+      pin.style.transform = `translate(${x}px, ${y - lift}px) translate(-50%, -50%)`;
+    });
+  }
+
+  async function start() {
+    try {
+      const { createScene } = await import("/directions-scene.js");
+      const created = createScene(canvas, {
+        onFrame: (mode) => scene && placePins(mode),
+        onState: (mode) => { stage.dataset.mode = mode; },
+      });
+      scene = created;
+    } catch (error) {
+      // No WebGL or a failed download: the written steps and the video still cover the route.
+      console.warn("3D route unavailable", error);
+      root.classList.remove("is-ready");
+      return;
+    }
+    stage.dataset.mode = "overview";
+    new ResizeObserver(() => {
+      if (stage.clientWidth) scene.resize(stage.clientWidth, stage.clientHeight);
+    }).observe(stage);
+    canvas.addEventListener("webglcontextlost", () => root.classList.remove("is-ready"));
+    busy = false;
+    stage.classList.remove("is-loading");
+    render();
+  }
+
+  steps.forEach((step, i) =>
+    step.addEventListener("click", () => {
+      // The list sits below the model, so bring the model back into view on small screens.
+      if (stage.getBoundingClientRect().top < 0) {
+        stage.parentElement.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+      }
+      go(i);
+    })
+  );
+  pins.forEach((pin, i) => pin.addEventListener("click", () => go(i)));
+  prev.addEventListener("click", () => go(current - 1));
+  next.addEventListener("click", forward);
+  overview.addEventListener("click", () => act(null, () => cut(() => scene.overview())));
+
+  // Drag to look around. Vertical swipes on a phone still scroll the page.
+  let drag = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!scene || !drag || drag.id !== event.pointerId) return;
+    scene.look(event.clientX - drag.x, event.clientY - drag.y);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  for (const type of ["pointerup", "pointercancel"]) {
+    canvas.addEventListener(type, () => { drag = null; });
+  }
+  canvas.addEventListener("keydown", (event) => {
+    const move = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[event.key];
+    if (!scene || !move) return;
+    event.preventDefault();
+    scene.look(...move);
+  });
+
+  root.classList.add("is-ready");
+  stage.classList.add("is-loading");
+  busy = true;
+  render();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        start();
+      }
+    },
+    { rootMargin: "300px" }
+  );
+  observer.observe(stage);
 })();

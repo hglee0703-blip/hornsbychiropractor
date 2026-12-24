@@ -213,111 +213,82 @@
 
       <section class="directions-content directions-content-wide">
         <article class="route" data-route aria-labelledby="route-heading">
-          <div class="route-intro">
-            <p class="eyebrow">Walking route</p>
-            <h2 id="route-heading">Walk it before you visit</h2>
-            <p>Tap a number on the map to see the view from that spot. Press Next to walk to the following stop.</p>
+          <div>
+            <p class="eyebrow">3D walking route</p>
+            <h2 id="route-heading">Walk it in 3D before you visit</h2>
+            <p class="route-intro">Tap a number to see the view from that spot. Swipe sideways to look around.</p>
           </div>
 
-          <div class="route-map">
-            <svg viewBox="470 560 540 290" role="img" aria-label="Sketch map of the walk from the fountain to the clinic">
-              <rect class="route-ground" x="470" y="560" width="540" height="290"/>
-              <path class="route-mall" d="M470 680 L632 706 L655 560 L715 560 L690 725 L800 742 L805 708 L925 728 L940 775 L775 764 L772 788 L655 778 L632 910 L586 910 L598 775 L470 745 Z"/>
-              <path class="route-road" d="M775 776 L1010 812 M935 802 L918 910"/>
-              <path class="route-building" d="M722 560 L1010 560 L1010 745 L925 728 L805 708 L800 742 L692 725 Z"/>
-              <path class="route-building" d="M470 754 L590 780 L578 910 L470 910 Z"/>
-              <text x="902" y="696">Westfield</text>
-              <text class="route-small" x="482" y="650">← Hornsby Station</text>
-              <text class="route-small" x="480" y="708">Florence St Mall</text>
-              <rect class="route-inside" x="758" y="570" width="232" height="90" rx="12"/>
-              <text class="route-small" x="774" y="591">Inside</text>
-              <path class="route-path" data-route-path d="M635 745 L722 757 L806 752 L888 748 C888 690 800 700 800 626 L874 626 L948 626"/>
-              <path class="route-path route-path-done" data-route-done d="M635 745 L722 757 L806 752 L888 748 C888 690 800 700 800 626 L874 626 L948 626"/>
-              <g data-route-walker class="route-walker"><path d="M0 0 L46 -26 A53 53 0 0 1 46 26 Z"/><circle r="9"/></g>
-            </svg>
-            <div class="route-pins">
-              <button class="route-pin" type="button" data-pin data-x="635" data-y="745" style="left:30.56%;top:63.79%" aria-label="Stop 1: Start at the fountain"><span>1</span></button>
-              <button class="route-pin" type="button" data-pin data-x="722" data-y="757" style="left:46.67%;top:67.93%" aria-label="Stop 2: Cross the green"><span>2</span></button>
-              <button class="route-pin" type="button" data-pin data-x="806" data-y="752" style="left:62.22%;top:66.21%" aria-label="Stop 3: Follow the shops"><span>3</span></button>
-              <button class="route-pin" type="button" data-pin data-x="888" data-y="748" style="left:77.41%;top:64.83%" aria-label="Stop 4: Find the archway"><span>4</span></button>
-              <button class="route-pin" type="button" data-pin data-x="800" data-y="626" style="left:61.11%;top:22.76%" aria-label="Stop 5: East Entrance doors"><span>5</span></button>
-              <button class="route-pin" type="button" data-pin data-x="874" data-y="626" style="left:74.81%;top:22.76%" aria-label="Stop 6: Take the stairs"><span>6</span></button>
-              <button class="route-pin" type="button" data-pin data-x="948" data-y="626" style="left:88.52%;top:22.76%" aria-label="Stop 7: Arrive at the clinic"><span>7</span></button>
+          <div class="route-player">
+            <div class="route-stage" data-route-stage>
+              <canvas tabindex="0" role="img" aria-label="3D model of the walk from the fountain to the clinic. Use the arrow keys to look around."></canvas>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 1: Start at the fountain"><span>1</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 2: Cross the green"><span>2</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 3: Follow the shops"><span>3</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 4: Find the archway"><span>4</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 5: East Entrance doors"><span>5</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 6: Take the stairs"><span>6</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 7: Arrive at the clinic"><span>7</span></button>
+              <p class="route-loading">Loading the 3D model…</p>
             </div>
-          </div>
-
-          <div class="route-view">
-            <video
-              width="272"
-              height="484"
-              controls
-              muted
-              playsinline
-              preload="metadata"
-              poster="/assets/directions-walkthrough-poster.webp"
-              aria-label="Walking directions video from the fountain to Hornsby Chiropractor"
-            >
-              <source src="/assets/directions-walkthrough.webm" type="video/webm">
-              <source src="/assets/directions-walkthrough.mp4" type="video/mp4">
-            </video>
-            <div class="route-caption">
-              <div aria-live="polite">
-                <p class="route-count" data-route-count></p>
-                <p class="route-title" data-route-title></p>
-                <p data-route-text></p>
-              </div>
+            <div class="route-bar">
               <div class="route-controls">
+                <button type="button" data-route-overview>Overview</button>
                 <button type="button" data-route-prev>Back</button>
-                <button type="button" data-route-next data-next="Next" data-restart="Start again">Next</button>
+                <button type="button" data-route-next data-start="Start walking" data-next="Next" data-restart="Start again">Start walking</button>
+              </div>
+              <div class="route-caption" aria-live="polite">
+                <p class="route-title"><span data-route-count></span> <span data-route-title>From the fountain to the clinic</span></p>
+                <p data-route-text>Tap a number to jump to that spot, or walk the route from the fountain.</p>
               </div>
             </div>
           </div>
 
           <ol class="route-steps">
             <li>
-              <button type="button" data-time="0">
+              <button type="button" data-step>
                 <strong>Start at the fountain</strong>
                 <span>You are at the large water clock fountain in the Florence Street mall.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="2.8">
+              <button type="button" data-step>
                 <strong>Cross the green</strong>
                 <span>Walk under the Westfield building and straight ahead along the green lawn with the trees.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="6.2">
+              <button type="button" data-step>
                 <strong>Follow the shops</strong>
                 <span>Keep the shops on your left and walk under the glass awning.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="8.2">
+              <button type="button" data-step>
                 <strong>Find the archway</strong>
                 <span>Just past The Momos restaurant, look for the archway on your left.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="8.7">
+              <button type="button" data-step>
                 <strong>East Entrance doors</strong>
                 <span>Check for the 43A Florence Street East Entrance sign, then pull the door open.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="9.6">
+              <button type="button" data-step>
                 <strong>Take the stairs</strong>
                 <span>Follow the handrail to the top of the stairs. If stairs are difficult for you, please call us first.</span>
               </button>
             </li>
             <li>
-              <button type="button" data-time="11.7">
+              <button type="button" data-step>
                 <strong>Arrive at the clinic</strong>
                 <span>In the hallway, look for the glass door with the Hornsby Chiropractor logo.</span>
               </button>
             </li>
           </ol>
-          <p class="route-note">The map is a simple sketch and is not to scale.</p>
+          <p class="route-note">The 3D model is a guide only. Real distances and details may differ.</p>
         </article>
 
         <article class="directions-panel">
@@ -360,6 +331,32 @@
             <p>
               Look for the entrance marked 43A Florence Street East Entrance.
               Head up the stairs and enter through the glass doors.
+            </p>
+          </div>
+        </article>
+
+        <article class="directions-panel directions-panel-split">
+          <video
+            class="directions-video"
+            width="272"
+            height="484"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="/assets/directions-walkthrough-poster.webp"
+            aria-label="Walking directions video from Florence Street to Hornsby Chiropractor"
+          >
+            <source src="/assets/directions-walkthrough.webm" type="video/webm">
+            <source src="/assets/directions-walkthrough.mp4" type="video/mp4">
+          </video>
+          <div>
+            <p class="eyebrow">Walkthrough</p>
+            <h2>Follow the visual guide</h2>
+            <p>
+              This guide shows the walking route from the nearby landmark to
+              the clinic entrance.
             </p>
           </div>
         </article>
