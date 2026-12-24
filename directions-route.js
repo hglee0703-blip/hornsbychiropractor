@@ -40,6 +40,7 @@
 
   async function act(index, move) {
     if (!scene || busy) return;
+    const pressed = document.activeElement;
     busy = true;
     current = index;
     render();
@@ -48,6 +49,10 @@
     } finally {
       busy = false;
       render();
+      // Browsers drop focus from a button that is disabled or hidden, so give it back for keyboard users.
+      if (stage.parentElement.contains(pressed) && [document.body, pressed].includes(document.activeElement)) {
+        (pressed.disabled || !pressed.offsetParent ? next : pressed).focus({ preventScroll: true });
+      }
     }
   }
 
@@ -94,6 +99,8 @@
   }
 
   async function start() {
+    // Listen before building: the graphics can also be lost half way through.
+    canvas.addEventListener("webglcontextlost", () => root.classList.remove("is-ready"));
     try {
       const { createScene } = await import("/directions-scene.js");
       scene = await createScene(canvas, {
@@ -110,7 +117,6 @@
     new ResizeObserver(() => {
       if (stage.clientWidth) scene.resize(stage.clientWidth, stage.clientHeight);
     }).observe(stage);
-    canvas.addEventListener("webglcontextlost", () => root.classList.remove("is-ready"));
     busy = false;
     stage.classList.remove("is-loading");
     render();
