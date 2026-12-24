@@ -176,6 +176,7 @@
       }
     </script>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/directions-route.js" defer></script>
     <script src="/whatsapp.js" defer></script>
     <script src="/kakao.js" defer></script>
     <script src="/openai-pixel.js" defer></script>
@@ -225,6 +226,114 @@
       </section>
 
       <section class="directions-content directions-content-wide">
+        <article class="route" data-route aria-labelledby="route-heading">
+          <div class="route-intro">
+            <p class="eyebrow">걸어오는 길</p>
+            <h2 id="route-heading">눌러서 미리 걸어보세요</h2>
+            <p>지도에서 번호를 누르면 그 자리에서 보이는 모습이 나옵니다. ‘다음’을 누르면 다음 지점까지 함께 걸어갑니다.</p>
+          </div>
+
+          <div class="route-map">
+            <svg viewBox="470 560 540 290" role="img" aria-label="분수대에서 클리닉까지 걸어오는 길 약도">
+              <rect class="route-ground" x="470" y="560" width="540" height="290"/>
+              <path class="route-mall" d="M470 680 L632 706 L655 560 L715 560 L690 725 L800 742 L805 708 L925 728 L940 775 L775 764 L772 788 L655 778 L632 910 L586 910 L598 775 L470 745 Z"/>
+              <path class="route-road" d="M775 776 L1010 812 M935 802 L918 910"/>
+              <path class="route-building" d="M722 560 L1010 560 L1010 745 L925 728 L805 708 L800 742 L692 725 Z"/>
+              <path class="route-building" d="M470 754 L590 780 L578 910 L470 910 Z"/>
+              <text x="902" y="696">Westfield</text>
+              <text class="route-small" x="482" y="650">← 혼스비역 방향</text>
+              <text class="route-small" x="480" y="708">Florence St Mall</text>
+              <rect class="route-inside" x="758" y="570" width="232" height="90" rx="12"/>
+              <text class="route-small" x="774" y="591">건물 안</text>
+              <path class="route-path" data-route-path d="M635 745 L722 757 L806 752 L888 748 C888 690 800 700 800 626 L874 626 L948 626"/>
+              <path class="route-path route-path-done" data-route-done d="M635 745 L722 757 L806 752 L888 748 C888 690 800 700 800 626 L874 626 L948 626"/>
+              <g data-route-walker class="route-walker"><path d="M0 0 L46 -26 A53 53 0 0 1 46 26 Z"/><circle r="9"/></g>
+            </svg>
+            <div class="route-pins">
+              <button class="route-pin" type="button" data-pin data-x="635" data-y="745" style="left:30.56%;top:63.79%" aria-label="1번: 분수대에서 출발"><span>1</span></button>
+              <button class="route-pin" type="button" data-pin data-x="722" data-y="757" style="left:46.67%;top:67.93%" aria-label="2번: 잔디 광장 지나기"><span>2</span></button>
+              <button class="route-pin" type="button" data-pin data-x="806" data-y="752" style="left:62.22%;top:66.21%" aria-label="3번: 상점가 따라 직진"><span>3</span></button>
+              <button class="route-pin" type="button" data-pin data-x="888" data-y="748" style="left:77.41%;top:64.83%" aria-label="4번: 아치형 입구 찾기"><span>4</span></button>
+              <button class="route-pin" type="button" data-pin data-x="800" data-y="626" style="left:61.11%;top:22.76%" aria-label="5번: East Entrance 유리문"><span>5</span></button>
+              <button class="route-pin" type="button" data-pin data-x="874" data-y="626" style="left:74.81%;top:22.76%" aria-label="6번: 계단 올라오기"><span>6</span></button>
+              <button class="route-pin" type="button" data-pin data-x="948" data-y="626" style="left:88.52%;top:22.76%" aria-label="7번: 클리닉 도착"><span>7</span></button>
+            </div>
+          </div>
+
+          <div class="route-view">
+            <video
+              width="272"
+              height="484"
+              controls
+              muted
+              playsinline
+              preload="metadata"
+              poster="/assets/directions-walkthrough-poster.webp"
+              aria-label="분수대에서 Hornsby Chiropractor까지 걸어오는 길 영상"
+            >
+              <source src="/assets/directions-walkthrough.webm" type="video/webm">
+              <source src="/assets/directions-walkthrough.mp4" type="video/mp4">
+            </video>
+            <div class="route-caption">
+              <div aria-live="polite">
+                <p class="route-count" data-route-count></p>
+                <p class="route-title" data-route-title></p>
+                <p data-route-text></p>
+              </div>
+              <div class="route-controls">
+                <button type="button" data-route-prev>이전</button>
+                <button type="button" data-route-next data-next="다음" data-restart="처음부터">다음</button>
+              </div>
+            </div>
+          </div>
+
+          <ol class="route-steps">
+            <li>
+              <button type="button" data-time="0">
+                <strong>분수대에서 출발</strong>
+                <span>Florence Street 보행자 거리의 큰 분수대(물시계) 앞입니다.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="2.8">
+                <strong>잔디 광장 지나기</strong>
+                <span>Westfield 건물 아래를 지나 나무가 있는 초록색 잔디 광장을 따라 직진하세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="6.2">
+                <strong>상점가 따라 직진</strong>
+                <span>상점을 왼쪽에 두고 유리 처마 아래로 걸어오세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="8.2">
+                <strong>아치형 입구 찾기</strong>
+                <span>‘the momos’ 식당을 지나면 바로 왼쪽에 아치형 입구가 있습니다.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="8.7">
+                <strong>East Entrance 유리문</strong>
+                <span>‘43A Florence Street East Entrance’ 표시를 확인하고 문을 당겨서(PULL) 들어오세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="9.6">
+                <strong>계단 올라오기</strong>
+                <span>난간을 따라 계단 끝까지 올라오세요. 계단 이용이 어려우시면 미리 전화 주세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-time="11.7">
+                <strong>클리닉 도착</strong>
+                <span>복도에서 Hornsby Chiropractor 로고가 있는 유리문을 찾으세요.</span>
+              </button>
+            </li>
+          </ol>
+          <p class="route-note">약도는 이해를 돕기 위한 것으로 실제 축척과 다를 수 있습니다.</p>
+        </article>
+
         <article class="directions-panel">
           <picture>
             <source type="image/webp" srcset="/assets/directions-map-700.webp 700w, /assets/directions-map-1215.webp 1215w" sizes="(max-width: 980px) 100vw, 60vw">
@@ -264,31 +373,6 @@
             <p>
               '43A Florence Street East Entrance'라고 표시된 입구를 찾으세요. 계단을 올라가
               유리문으로 들어오시면 됩니다.
-            </p>
-          </div>
-        </article>
-
-        <article class="directions-panel directions-panel-split">
-          <video
-            class="directions-video"
-            width="272"
-            height="484"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster="/assets/directions-walkthrough-poster.webp"
-            aria-label="Florence Street에서 Hornsby Chiropractor까지 걸어오는 길 영상"
-          >
-            <source src="/assets/directions-walkthrough.webm" type="video/webm">
-            <source src="/assets/directions-walkthrough.mp4" type="video/mp4">
-          </video>
-          <div>
-            <p class="eyebrow">걸어오는 길</p>
-            <h2>영상으로 길 확인하기</h2>
-            <p>
-              근처 랜드마크에서 클리닉 입구까지 걸어오는 길을 보여 주는 영상입니다.
             </p>
           </div>
         </article>
