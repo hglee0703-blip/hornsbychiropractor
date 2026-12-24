@@ -96,11 +96,10 @@
   async function start() {
     try {
       const { createScene } = await import("/directions-scene.js");
-      const created = createScene(canvas, {
+      scene = await createScene(canvas, {
         onFrame: (mode) => scene && placePins(mode),
         onState: (mode) => { stage.dataset.mode = mode; },
       });
-      scene = created;
     } catch (error) {
       // No WebGL or a failed download: the written steps and the video still cover the route.
       console.warn("3D route unavailable", error);
