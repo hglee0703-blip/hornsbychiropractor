@@ -176,6 +176,7 @@
       }
     </script>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/directions-route.js" defer></script>
     <script src="/whatsapp.js" defer></script>
     <script src="/kakao.js" defer></script>
     <script src="/openai-pixel.js" defer></script>
@@ -225,6 +226,92 @@
       </section>
 
       <section class="directions-content directions-content-wide">
+        <article class="route" data-route aria-labelledby="route-heading">
+          <div>
+            <p class="eyebrow">걸어오는 길 3D</p>
+            <h2 id="route-heading">3D로 미리 걸어보세요</h2>
+            <p class="route-intro">번호를 누르면 그 자리에서 보이는 모습이 나옵니다. 화면을 옆으로 밀면 주변을 둘러볼 수 있어요.</p>
+          </div>
+
+          <div class="route-player">
+            <div class="route-stage" data-route-stage>
+              <canvas tabindex="0" role="img" aria-label="분수대에서 클리닉까지 걸어오는 길 3D 모형. 방향키로 둘러볼 수 있습니다."></canvas>
+              <button class="route-pin" type="button" data-pin aria-label="1번: 분수대에서 출발"><span>1</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="2번: 잔디 광장 지나기"><span>2</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="3번: 상점가 따라 직진"><span>3</span></button>
+              <button class="route-pin is-skip" type="button" data-pin aria-label="4번: West Entrance는 지나치세요"><span>4</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="5번: 아치형 입구 찾기"><span>5</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="6번: East Entrance 유리문"><span>6</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="7번: 계단 올라오기"><span>7</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="8번: 클리닉 도착"><span>8</span></button>
+              <p class="route-loading">3D 모형을 불러오는 중…</p>
+            </div>
+            <div class="route-bar">
+              <div class="route-controls">
+                <button type="button" data-route-overview>전체 보기</button>
+                <button type="button" data-route-prev>이전</button>
+                <button type="button" data-route-next data-start="걸어보기" data-next="다음" data-restart="처음부터">걸어보기</button>
+              </div>
+              <div class="route-caption" aria-live="polite">
+                <p class="route-title"><span data-route-count></span> <span data-route-title>분수대에서 클리닉까지</span></p>
+                <p data-route-text>번호를 눌러 그 자리로 바로 가거나, 분수대부터 차례로 걸어보세요.</p>
+              </div>
+            </div>
+          </div>
+
+          <ol class="route-steps">
+            <li>
+              <button type="button" data-step>
+                <strong>분수대에서 출발</strong>
+                <span>Florence Street 보행자 거리의 큰 분수대(물시계) 앞입니다.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>잔디 광장 지나기</strong>
+                <span>Westfield 건물 아래를 지나 나무가 있는 초록색 잔디 광장을 따라 직진하세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>상점가 따라 직진</strong>
+                <span>상점을 왼쪽에 두고 유리 처마 아래로 걸어오세요.</span>
+              </button>
+            </li>
+            <li class="is-skip">
+              <button type="button" data-step>
+                <strong>West Entrance는 지나치세요</strong>
+                <span>‘West Entrance’라고 적힌 사각형 입구가 먼저 보입니다. 이곳으로 들어가지 마시고, 아치형 East Entrance까지 계속 걸어오세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>아치형 입구 찾기</strong>
+                <span>‘the momos’ 식당을 지나면 바로 왼쪽에 보이는 아치형 입구가 East Entrance입니다. 이쪽으로 들어오세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>East Entrance 유리문</strong>
+                <span>‘43A Florence Street East Entrance’ 표시를 확인하고 문을 당겨서(PULL) 들어오세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>계단 올라오기</strong>
+                <span>난간을 따라 계단 끝까지 올라오세요. 계단 이용이 어려우시면 미리 전화 주세요.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>클리닉 도착</strong>
+                <span>복도에서 Hornsby Chiropractor 로고가 있는 유리문을 찾으세요.</span>
+              </button>
+            </li>
+          </ol>
+          <p class="route-note">3D 모형은 이해를 돕기 위한 것으로 실제 모습이나 거리와 다를 수 있습니다.</p>
+        </article>
+
         <article class="directions-panel">
           <picture>
             <source type="image/webp" srcset="/assets/directions-map-700.webp 700w, /assets/directions-map-1215.webp 1215w" sizes="(max-width: 980px) 100vw, 60vw">
@@ -264,6 +351,10 @@
             <p>
               '43A Florence Street East Entrance'라고 표시된 입구를 찾으세요. 계단을 올라가
               유리문으로 들어오시면 됩니다.
+            </p>
+            <p>
+              ‘West Entrance’라고 적힌 사각형 입구가 먼저 보이지만, 그곳은 지나쳐서 아치형
+              입구로 들어오세요.
             </p>
           </div>
         </article>

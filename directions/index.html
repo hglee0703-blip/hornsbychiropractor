@@ -163,6 +163,7 @@
     </script>
     <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
     <link rel="stylesheet" href="/styles.css">
+    <script src="/directions-route.js" defer></script>
     <script src="/whatsapp.js" defer></script>
     <script src="/openai-pixel.js" defer></script>
   </head>
@@ -211,6 +212,92 @@
       </section>
 
       <section class="directions-content directions-content-wide">
+        <article class="route" data-route aria-labelledby="route-heading">
+          <div>
+            <p class="eyebrow">3D walking route</p>
+            <h2 id="route-heading">Walk it in 3D before you visit</h2>
+            <p class="route-intro">Tap a number to see the view from that spot. Swipe sideways to look around.</p>
+          </div>
+
+          <div class="route-player">
+            <div class="route-stage" data-route-stage>
+              <canvas tabindex="0" role="img" aria-label="3D model of the walk from the fountain to the clinic. Use the arrow keys to look around."></canvas>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 1: Start at the fountain"><span>1</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 2: Cross the green"><span>2</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 3: Follow the shops"><span>3</span></button>
+              <button class="route-pin is-skip" type="button" data-pin aria-label="Stop 4: Walk past the West Entrance"><span>4</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 5: Find the archway"><span>5</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 6: East Entrance doors"><span>6</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 7: Take the stairs"><span>7</span></button>
+              <button class="route-pin" type="button" data-pin aria-label="Stop 8: Arrive at the clinic"><span>8</span></button>
+              <p class="route-loading">Loading the 3D model…</p>
+            </div>
+            <div class="route-bar">
+              <div class="route-controls">
+                <button type="button" data-route-overview>Overview</button>
+                <button type="button" data-route-prev>Back</button>
+                <button type="button" data-route-next data-start="Start" data-next="Next" data-restart="Start again">Start</button>
+              </div>
+              <div class="route-caption" aria-live="polite">
+                <p class="route-title"><span data-route-count></span> <span data-route-title>From the fountain to the clinic</span></p>
+                <p data-route-text>Tap a number to jump to that spot, or walk the route from the fountain.</p>
+              </div>
+            </div>
+          </div>
+
+          <ol class="route-steps">
+            <li>
+              <button type="button" data-step>
+                <strong>Start at the fountain</strong>
+                <span>You are at the large water clock fountain in the Florence Street mall.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>Cross the green</strong>
+                <span>Walk under the Westfield building and straight ahead along the green lawn with the trees.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>Follow the shops</strong>
+                <span>Keep the shops on your left and walk under the glass awning.</span>
+              </button>
+            </li>
+            <li class="is-skip">
+              <button type="button" data-step>
+                <strong>Walk past the West Entrance</strong>
+                <span>You will see a square doorway marked West Entrance first. Please don’t go in here. Keep walking to the arched East Entrance.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>Find the archway</strong>
+                <span>Just past The Momos restaurant, the archway on your left is the East Entrance. Come in here.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>East Entrance doors</strong>
+                <span>Check for the 43A Florence Street East Entrance sign, then pull the door open.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>Take the stairs</strong>
+                <span>Follow the handrail to the top of the stairs. If stairs are difficult for you, please call us first.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step>
+                <strong>Arrive at the clinic</strong>
+                <span>In the hallway, look for the glass door with the Hornsby Chiropractor logo.</span>
+              </button>
+            </li>
+          </ol>
+          <p class="route-note">The 3D model is a guide only. Real distances and details may differ.</p>
+        </article>
+
         <article class="directions-panel">
           <picture>
             <source type="image/webp" srcset="/assets/directions-map-700.webp 700w, /assets/directions-map-1215.webp 1215w" sizes="(max-width: 980px) 100vw, 60vw">
@@ -251,6 +338,10 @@
             <p>
               Look for the entrance marked 43A Florence Street East Entrance.
               Head up the stairs and enter through the glass doors.
+            </p>
+            <p>
+              You will pass a square doorway marked West Entrance first. Please walk past it
+              and come in through the archway.
             </p>
           </div>
         </article>
