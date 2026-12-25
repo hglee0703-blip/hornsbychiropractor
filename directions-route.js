@@ -1,5 +1,5 @@
 // Interactive 3D walking route on the directions pages.
-// The model itself lives in directions-scene.js and only loads when it is about to be seen.
+// The pictures are handled by directions-view.js and only load when they are about to be seen.
 (() => {
   const root = document.querySelector("[data-route]");
   if (!root) return;
@@ -17,9 +17,8 @@
   const intro = { title: title.textContent, text: text.textContent };
   const last = steps.length - 1;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  let scene = null;
+  let view = null;
   let current = null; // null while looking from above
   let busy = false;
 
@@ -39,13 +38,17 @@
   }
 
   async function act(index, move) {
-    if (!scene || busy) return;
+    if (!view || busy) return;
     const pressed = document.activeElement;
+    const from = current;
     busy = true;
     current = index;
     render();
     try {
       await move();
+    } catch (error) {
+      console.warn("This view could not be loaded", error);
+      current = from;
     } finally {
       busy = false;
       render();
@@ -56,67 +59,33 @@
     }
   }
 
-  // Blink to the new view, for jumps that would otherwise fly through walls.
-  async function cut(change) {
-    if (reducedMotion.matches) return change();
-    stage.classList.add("is-cutting");
-    await wait(180);
-    change();
-    stage.classList.remove("is-cutting");
-  }
-
   function go(index) {
     const fromAbove = current === null;
-    act(index, () =>
-      fromAbove && index < scene.outdoor && !reducedMotion.matches
-        ? scene.descend(index)
-        : cut(() => scene.show(index))
-    );
+    act(index, () => (fromAbove ? view.descend(index) : view.show(index)));
   }
 
   function forward() {
-    if (current === null) return go(0);
-    if (current === last) return go(0);
+    if (current === null || current === last) return go(0);
     const index = current + 1;
-    act(index, () => (reducedMotion.matches ? cut(() => scene.show(index)) : scene.walk(index)));
-  }
-
-  function placePins(mode) {
-    if (mode !== "overview") return;
-    const spots = pins.map((pin, i) => scene.pin(i));
-    pins.forEach((pin, i) => {
-      let { x, y } = spots[i];
-      if (i >= scene.outdoor) {
-        // The indoor stops share one spot on the street, so stack them above the entrance.
-        y -= (i - scene.outdoor + 1) * 38;
-      } else if (pin.classList.contains("is-skip") && Math.hypot(x - spots[i - 1].x, y - spots[i - 1].y) < 42) {
-        // On a phone the West Entrance sits too close to its neighbours; set its pin on the road.
-        x += 24;
-        y += 38;
-      }
-      pin.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    });
+    act(index, () => view.walk(index));
   }
 
   async function start() {
-    // Listen before building: the graphics can also be lost half way through.
-    canvas.addEventListener("webglcontextlost", () => root.classList.remove("is-ready"));
     try {
-      const { createScene } = await import("/directions-scene.js");
-      scene = await createScene(canvas, {
-        onFrame: (mode) => scene && placePins(mode),
+      const { createView } = await import("/directions-view.js");
+      view = await createView(canvas, {
+        onLayout: (spots) =>
+          spots.forEach(({ x, y }, i) => {
+            pins[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+          }),
         onState: (mode) => { stage.dataset.mode = mode; },
       });
     } catch (error) {
-      // No WebGL or a failed download: the written steps and the video still cover the route.
+      // A failed download or an old browser: the written steps and the video still cover the route.
       console.warn("3D route unavailable", error);
       root.classList.remove("is-ready");
       return;
     }
-    stage.dataset.mode = "overview";
-    new ResizeObserver(() => {
-      if (stage.clientWidth) scene.resize(stage.clientWidth, stage.clientHeight);
-    }).observe(stage);
     busy = false;
     stage.classList.remove("is-loading");
     render();
@@ -134,7 +103,7 @@
   pins.forEach((pin, i) => pin.addEventListener("click", () => go(i)));
   prev.addEventListener("click", () => go(current - 1));
   next.addEventListener("click", forward);
-  overview.addEventListener("click", () => act(null, () => cut(() => scene.overview())));
+  overview.addEventListener("click", () => act(null, () => view.overview()));
 
   // Drag to look around. Vertical swipes on a phone still scroll the page.
   let drag = null;
@@ -143,8 +112,8 @@
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (!scene || !drag || drag.id !== event.pointerId) return;
-    scene.look(event.clientX - drag.x, event.clientY - drag.y);
+    if (!view || !drag || drag.id !== event.pointerId) return;
+    view.look(event.clientX - drag.x, event.clientY - drag.y);
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
@@ -153,9 +122,9 @@
   }
   canvas.addEventListener("keydown", (event) => {
     const move = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[event.key];
-    if (!scene || !move) return;
+    if (!view || !move) return;
     event.preventDefault();
-    scene.look(...move);
+    view.look(...move);
   });
 
   root.classList.add("is-ready");

@@ -1002,7 +1002,8 @@ body.home-screen-prompt-open .whatsapp-float {
 }
 
 .route-player,
-.route-loading {
+.route-loading,
+.route-hint {
   display: none;
 }
 
@@ -1018,33 +1019,136 @@ body.home-screen-prompt-open .whatsapp-float {
   position: relative;
   height: clamp(420px, 46vw, 620px);
   overflow: hidden;
-  background: #cfe4f2;
+  background: #dfe8ee;
 }
 
-.route-stage canvas {
+/* From the bottom up: photos, the canvas that turns them, films, the map, then pins and messages. */
+.route-stage canvas,
+.route-photos,
+.route-photos img,
+.route-film,
+.route-map,
+.route-map > * {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.route-photos img,
+.route-film {
+  object-fit: cover;
+}
+
+.route-stage canvas {
   cursor: grab;
+  opacity: 0;
   touch-action: pan-y;
-  transition: opacity 180ms ease;
 }
 
 .route-stage canvas:active {
   cursor: grabbing;
 }
 
-.route-stage.is-cutting canvas {
+.route-stage canvas.is-on,
+.route-stage.can-turn canvas:focus-visible {
+  opacity: 1;
+}
+
+.route-stage[data-mode="overview"] canvas {
+  visibility: hidden;
+}
+
+.route-film {
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.route-film.is-on {
+  opacity: 1;
+}
+
+.route-map {
+  background: radial-gradient(circle at 50% 42%, #f6f9fb, #d3dfe8);
+  transform-origin: 0 0;
+}
+
+.route-map[hidden] {
+  display: none;
+}
+
+.route-map img {
+  object-fit: contain;
+}
+
+.route-map path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.route-line-edge {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 9px;
+}
+
+.route-line {
+  stroke: #1f8f3c;
+  stroke-width: 5px;
+  stroke-dasharray: 0.1 9;
+  animation: route-line 900ms linear infinite;
+}
+
+.route-line.is-hidden {
+  opacity: 0.55;
+}
+
+.route-leads {
+  stroke: #ffffff;
+  stroke-width: 2px;
+}
+
+.route-spots {
+  stroke: var(--navy);
+  stroke-width: 7px;
+}
+
+.route-stage:not([data-mode="overview"]) .route-leads {
+  display: none;
+}
+
+@keyframes route-line {
+  to {
+    stroke-dashoffset: -9.1px;
+  }
+}
+
+.route-stage.is-loading .route-loading,
+.route-stage.can-turn:not(.is-turned) .route-hint {
+  position: absolute;
+  left: 50%;
+  display: block;
+  padding: 9px 18px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(7, 30, 55, 0.72);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
 }
 
 .route-stage.is-loading .route-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--navy);
-  font-weight: 700;
+  top: 50%;
+}
+
+.route-stage .route-hint {
+  bottom: 0;
 }
 
 .route-pin {
@@ -1254,8 +1358,8 @@ body.home-screen-prompt-open .whatsapp-float {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-stage canvas {
-    transition: none;
+  .route-line {
+    animation: none;
   }
 }
 
