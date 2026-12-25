@@ -163,7 +163,9 @@
     </script>
     <link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
     <link rel="stylesheet" href="/styles.css">
-    <script src="/directions-route.js" defer></script>
+    <link rel="modulepreload" href="/directions-view.js">
+    <link rel="modulepreload" href="/directions-map.js">
+    <script src="/directions-route.js" defer onerror="document.querySelector('[data-route]').classList.remove('is-ready')"></script>
     <script src="/whatsapp.js" defer></script>
     <script src="/openai-pixel.js" defer></script>
   </head>
@@ -213,6 +215,9 @@
 
       <section class="directions-content directions-content-wide">
         <article class="route" data-route aria-labelledby="route-heading">
+          <!-- Gives the walk its space before the first paint, so the text below never jumps. Browsers
+               too old for modules keep the written steps and the video. -->
+          <script>if ("noModule" in document.currentScript) document.currentScript.parentElement.classList.add("is-ready")</script>
           <div>
             <p class="eyebrow">3D walking route</p>
             <h2 id="route-heading">Walk it in 3D before you visit</h2>
@@ -221,6 +226,10 @@
 
           <div class="route-player">
             <div class="route-stage" data-route-stage>
+              <picture class="route-first">
+                <source media="(max-width: 931px) and (orientation: portrait)" srcset="/assets/route/map-tall.webp">
+                <img src="/assets/route/map-wide.webp" alt="" fetchpriority="high">
+              </picture>
               <canvas tabindex="0" role="img" aria-label="3D model of the walk from the fountain to the clinic. Use the arrow keys to look around."></canvas>
               <button class="route-pin" type="button" data-pin aria-label="Stop 1: Start at the fountain"><span>1</span></button>
               <button class="route-pin" type="button" data-pin aria-label="Stop 2: Cross the green"><span>2</span></button>
