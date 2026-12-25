@@ -226,8 +226,9 @@ export async function createView(canvas, { onLayout, onState }) {
     }
   }
 
-  // Settle at a stop: get ready to look around, then fetch what comes next.
-  async function settle(index) {
+  // Settle at a stop: get ready to look around, then fetch what comes next. The next film is only
+  // fetched early for those who are walking, not for those who jump from number to number.
+  async function settle(index, walking = index === 0) {
     stop = index;
     onState("stop");
     const names = [`stop-${index + 1}`, `around-${index + 1}-small`];
@@ -250,7 +251,7 @@ export async function createView(canvas, { onLayout, onState }) {
     if (index + 1 < AHEAD.length) {
       names.push(`stop-${index + 2}`);
       picture(names[2]).catch(() => {});
-      if (!calm.matches && !saving) walkFilm(index).catch(() => {});
+      if (walking && !calm.matches && !saving) walkFilm(index).catch(() => {});
     }
     for (const name of kept.keys()) if (!names.includes(name)) kept.delete(name);
   }
@@ -321,7 +322,7 @@ export async function createView(canvas, { onLayout, onState }) {
     await faceAhead();
     const address = await patiently(Promise.race([source, wait(4000)]));
     if (!address || !(await play(address, photo))) return show(index);
-    settle(index);
+    settle(index, true);
   }
 
   // Play a film over the stage and leave the next photo behind it. False if the browser will not play it.
