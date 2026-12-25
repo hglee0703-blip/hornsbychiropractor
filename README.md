@@ -65,3 +65,10 @@ GitHub Actions가 매일 발행 시점을 확인하고, 마지막 글로부터 3
 - **media_url**: 포스트 이미지 URL (선택, jpg/png, ≤5MB, ≥400×300)
 
 CLI: `gh workflow run gbp-post.yml -f post_text="Weekly office hours every Tuesday"`
+
+## 3D Walk on the Directions Page
+
+길찾기 페이지의 걷는 그림과 영상(`assets/route/`)은 코드로 그린 3D 장면에서 나옵니다. 간판이나 문이
+바뀌면 `scripts/directions-3d/`에서 고친 뒤 다시 그립니다. 이 폴더는 홈페이지에 올라가지 않습니다.
+
+[3D 그림 원본 안내](scripts/directions-3d/README.md)
