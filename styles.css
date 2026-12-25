@@ -1022,8 +1022,11 @@ body.home-screen-prompt-open .whatsapp-float {
   background: #dfe8ee;
 }
 
-/* From the bottom up: photos, the canvas that turns them, films, the map, then pins and messages. */
+/* From the bottom up: the map picture that comes with the page, photos, the canvas that turns them,
+   films, the map with its route line, then pins and messages. */
 .route-stage canvas,
+.route-first,
+.route-first img,
 .route-photos,
 .route-photos img,
 .route-film,
@@ -1070,8 +1073,12 @@ body.home-screen-prompt-open .whatsapp-float {
   opacity: 1;
 }
 
+.route-first,
 .route-map {
   background: radial-gradient(circle at 50% 42%, #f6f9fb, #d3dfe8);
+}
+
+.route-map {
   transform-origin: 0 0;
 }
 
@@ -1079,6 +1086,7 @@ body.home-screen-prompt-open .whatsapp-float {
   display: none;
 }
 
+.route-first img,
 .route-map img {
   object-fit: contain;
 }

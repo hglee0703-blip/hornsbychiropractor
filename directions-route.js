@@ -127,7 +127,6 @@
     view.look(...move);
   });
 
-  root.classList.add("is-ready");
   stage.classList.add("is-loading");
   busy = true;
   render();
