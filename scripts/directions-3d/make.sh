@@ -16,8 +16,9 @@ draw() { # paving, sky, posters, cars and trees; the signs come from data/tex
 }
 
 scene() { # the street, and its model seen from above; whatever was drawn from an older scene goes
-  "$PY" build.py
+  PLAZA=0 "$PY" build.py # the model from above shows the walk alone
   "$PY" diorama.py
+  "$PY" build.py
   rm -rf "$WORK"/{stills,keys,dist,film}
 }
 
