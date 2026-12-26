@@ -642,8 +642,9 @@ chiropractic care is indicated for every topic or invent services, fees, clinic 
 
 SEARCH INTENT AND SEO — NATURAL, NEVER STUFFED:
 - Choose one 3-7 word primary search phrase that exactly describes the patient's intent.
-- Use that primary keyword naturally in the title, short slug, meta description, first paragraph and \
-one useful <h2>. Across the body, use the exact phrase only 2-5 times; use natural related wording elsewhere.
+- Use that primary keyword word for word in the title, meta description, first paragraph and one useful \
+<h2>, in sentences that still read naturally. Across the body, use the exact phrase only 2-5 times; use \
+natural related wording elsewhere.
 - The title must lead with the patient need rather than the clinic name. Keep it 45-60 characters when possible.
 - The opening must address the search intent in the first 100 visible words without sounding like an SEO formula.
 - Mention Hornsby, Sydney or Australian context only where it gives the reader useful local context.
@@ -659,9 +660,8 @@ FAQ answers may cite sources too.
 OUTPUT FORMAT — return ONLY a valid JSON object, no markdown fences, matching exactly:
 {{
   "primary_keyword": "the single 3-7 word patient search phrase",
-  "slug": "short-kebab-case-url-slug",
-  "title": "SEO title, max 60 characters",
-  "meta_description": "benefit-led meta description, 145-155 characters",
+  "title": "SEO title with the exact primary keyword, max 60 characters",
+  "meta_description": "benefit-led meta description with the exact primary keyword, 145-155 characters",
   "category": "short category label like 'Lower back pain' or 'Neck & posture'",
   "intro_summary": "1-2 sentence summary used on the blog listing card, max 200 characters",
   "html_body": "<p>...</p><h2>...</h2>... full article HTML including FAQ section. \
@@ -679,6 +679,27 @@ Use only p, h2, h3, strong, em, ul, li, a tags. No h1 (the template adds it), no
 The faq array must mirror the FAQ H3s in html_body. The two image prompts must be visually distinct,
 medically sensible everyday scenes. Do not request text, labels, logos, x-rays or exposed anatomy in them.
 Before returning JSON, silently edit out stock AI phrasing, repetition, overclaiming and invented anecdotes."""
+
+# Appended to the full brief above, so its writing, medical and source rules still apply.
+REVISION_PROMPT_TEMPLATE = """
+
+REVISION: the draft below was written to this brief but failed automated checks. Do not write a new article.
+- Fix every problem listed with the smallest edit that works. Keep all other wording, source links and \
+medical cautions exactly as they are.
+- Keep primary_keyword unchanged unless correcting it is the smallest edit that fixes the problems.
+- Instead of the full object above, return ONLY a JSON object with the top-level fields you changed. Every \
+field you leave out is kept from the draft. Return each changed field in full. If html_body changes, return \
+the whole html_body and the whole matching faq array.
+- Do not mention this feedback in the article.
+
+PROBLEMS TO FIX IN THIS DRAFT:
+{problems}
+
+PROBLEMS FROM OTHER ATTEMPTS, DO NOT BRING THEM BACK:
+{earlier}
+
+DRAFT:
+{draft}"""
 
 
 class OpenAIError(Exception):
@@ -744,7 +765,8 @@ def openai_generate(prompt: str, max_output_tokens: int = 8192) -> str:
         raise OpenAIError(f"OpenAI HTTP {resp.status_code}: {resp.text[:500]}")
 
 
-def parse_article_json(raw: str) -> dict:
+def parse_article_json(raw: str, draft: dict | None = None) -> dict:
+    """Parse a full article, or a revision holding only the fields changed from draft."""
     text = raw.strip()
     # Strip markdown fences if present despite instructions.
     text = re.sub(r"^```(?:json)?\s*", "", text)
@@ -753,11 +775,23 @@ def parse_article_json(raw: str) -> dict:
     if start == -1 or end == -1:
         raise ValueError("No JSON object found in response")
     obj = json.loads(text[start : end + 1])
+    if draft:
+        changes = {key: value for key, value in obj.items() if key in draft and value}
+        if "html_body" in changes and "faq" not in changes:
+            # Keep the FAQ structured data in step with the FAQ readers will see.
+            changes["faq"] = [
+                {"question": clean_visible_text(question), "answer": clean_visible_text(answer)}
+                for question, answer in re.findall(
+                    r"<h3\b[^>]*>(.*?)</h3>(.*?)(?=<h[23]\b|\Z)",
+                    str(changes["html_body"]), flags=re.IGNORECASE | re.DOTALL,
+                )
+            ]
+        obj = draft | changes
     required = [
-        "primary_keyword", "slug", "title", "meta_description", "category",
+        "primary_keyword", "title", "meta_description", "category",
         "intro_summary", "html_body",
     ]
-    missing = [k for k in required if not str(obj.get(k, "")).strip()]
+    missing = [k for k in required if not str(obj.get(k) or "").strip()]
     if missing:
         raise ValueError(f"Article JSON missing keys: {missing}")
     obj.setdefault("faq", [])
@@ -791,6 +825,8 @@ def parse_article_json(raw: str) -> dict:
     obj["primary_keyword"] = re.sub(
         r"\s+", " ", str(obj["primary_keyword"])
     ).strip(" \"'.,;:")
+    # Models drop small words such as "with" from slugs, so never rely on theirs.
+    obj["slug"] = keyword_slug(obj["primary_keyword"])
     return obj
 
 
@@ -817,6 +853,11 @@ def article_style_issues(article: dict) -> list[str]:
 
 def _normalise_for_match(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", clean_visible_text(text).lower()))
+
+
+def keyword_slug(keyword: str) -> str:
+    """URL form of the primary keyword, e.g. "Golfer's elbow at work" -> "golfers-elbow-at-work"."""
+    return slugify(_normalise_for_match(re.sub(r"['’]", "", clean_visible_text(keyword))))
 
 
 def _word_sequences(body: str) -> set[tuple[str, ...]]:
@@ -883,7 +924,7 @@ def article_seo_issues(article: dict, allowed_urls: set[str]) -> list[str]:
     if keyword:
         if keyword not in title:
             issues.append("primary keyword is missing from the title")
-        if slugify(keyword) not in slugify(article["slug"]):
+        if keyword_slug(article["primary_keyword"]) not in slugify(article["slug"]):
             issues.append("primary keyword words are missing from the slug")
         if keyword not in meta:
             issues.append("primary keyword is missing from the meta description")
@@ -907,6 +948,20 @@ def article_seo_issues(article: dict, allowed_urls: set[str]) -> list[str]:
     h3_count = len(re.findall(r"<h3\b", article["html_body"], flags=re.IGNORECASE))
     if h3_count < 3 or h3_count > 4:
         issues.append(f"article has {h3_count} H3 headings; expected 3-4 FAQ questions")
+    # A revision may return only part of the article, so the two FAQ copies could drift apart.
+    h3_values = [
+        _normalise_for_match(value)
+        for value in re.findall(
+            r"<h3\b[^>]*>(.*?)</h3>", article["html_body"], flags=re.IGNORECASE | re.DOTALL
+        )
+    ]
+    faq_questions = [
+        _normalise_for_match(str(item.get("question", "")))
+        for item in article.get("faq", [])
+        if isinstance(item, dict)
+    ]
+    if faq_questions != h3_values:
+        issues.append("faq questions do not match the H3 headings in html_body")
 
     hrefs = re.findall(
         r"<a\b[^>]*href\s*=\s*([\"'])(.*?)\1",
@@ -952,6 +1007,25 @@ def pick_topic(existing_slugs: list[str], *, focus: dict | None = None) -> tuple
     return raw, True
 
 
+def _revision_request(draft: dict | None, problems: list[str], seen: list[str]) -> str:
+    """Feedback for the next attempt: the best draft so far and every problem found in any attempt."""
+    def bullets(items: list[str]) -> str:
+        return "\n".join(f"- {item}" for item in items) or "- (none)"
+
+    if draft is None:
+        if not seen:
+            return ""
+        return (
+            "\n\nEarlier replies could not be used. Return the complete, valid JSON object:\n"
+            + bullets(seen)
+        )
+    return REVISION_PROMPT_TEMPLATE.format(
+        problems=bullets(problems),
+        earlier=bullets([item for item in seen if item not in problems]),
+        draft=json.dumps(draft, ensure_ascii=False, indent=2),
+    )
+
+
 def generate_article(topic: str) -> dict:
     internal_links, allowed_urls = build_internal_link_hints(topic)
     prompt = ARTICLE_PROMPT_TEMPLATE.format(
@@ -959,25 +1033,36 @@ def generate_article(topic: str) -> dict:
         today=sydney_today(),
         internal_links=internal_links,
     )
-    last_err = None
+    if not TOPIC_INPUT:
+        # The keyword becomes the URL, and an automatic post may not reuse an existing one.
+        used = sorted({*extract_existing_topics(), *RETIRED_POST_SLUGS})
+        prompt += (
+            "\n\nThe primary keyword becomes the page URL. Choose a phrase that differs from every URL "
+            "already used:\n" + "\n".join(f"- {slug}" for slug in used)
+        )
+    draft: dict | None = None  # draft with the fewest problems so far
+    problems: list[str] = []  # what that draft still fails
+    seen: list[str] = []  # every problem found in any attempt
+    last_err: object = None
     for attempt in range(1, 4):
+        issues: list[str] = []
         try:
-            attempt_prompt = prompt
-            if last_err is not None:
-                attempt_prompt += (
-                    "\n\nThe previous draft failed the automated checks below. Regenerate the complete "
-                    "JSON article and correct every issue without mentioning this feedback:\n- "
-                    + str(last_err).replace("; ", "\n- ")
-                )
-            raw = openai_generate(attempt_prompt)
-            article = parse_article_json(raw)
+            raw = openai_generate(prompt + _revision_request(draft, problems, seen))
+            article = parse_article_json(raw, draft)
             issues = article_style_issues(article) + article_seo_issues(article, allowed_urls)
-            if issues:
-                raise ValueError("quality check failed: " + "; ".join(issues))
-            return article
-        except (ValueError, KeyError, json.JSONDecodeError, OpenAIError) as exc:
+            if not issues:
+                return article
+            last_err = "quality check failed: " + "; ".join(issues)
+            # A revision that made things worse must not replace the better draft.
+            if draft is None or len(issues) <= len(problems):
+                draft, problems = article, issues
+        except OpenAIError as exc:
+            last_err = exc  # an API failure is nothing the model can correct
+        except (ValueError, KeyError) as exc:
             last_err = exc
-            log(f"Article generation attempt {attempt}/3 failed: {exc}")
+            issues = [str(exc)]
+        seen += [issue for issue in issues if issue not in seen]
+        log(f"Article generation attempt {attempt}/3 failed: {last_err}")
     raise OpenAIError(f"OpenAI article generation failed after 3 attempts: {last_err}")
 
 
