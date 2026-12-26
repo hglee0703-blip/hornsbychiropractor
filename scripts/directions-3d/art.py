@@ -31,3 +31,36 @@ def bd(n,col,strokes):
         for x,y in P: d.ellipse([x-15*k,y-15*k,x+15*k,y+15*k],fill='#ffffff')
     im.resize((1024,1024),Image.LANCZOS).save(D+n+'.png')
 bd('bd_no','#c8201a',[[(84,84),(172,172)],[(172,84),(84,172)]]);bd('bd_yes','#1f9a3c',[[(74,132),(112,170),(184,90)]])
+# ---- Around the fountain: plain names on the neighbours' signs, and patterned street banners
+def sign(n,w,h,bg,parts):
+    im=Image.new('RGB',(w,h),bg);d=ImageDraw.Draw(im)
+    for t,x,y,f,s,c in parts: center(d,(x,y),t,F(f,s),c)
+    save(im,n)
+RED,INK='#d0142c','#15181b'
+sign('w_stg',1500,300,'#f6f6f4',[('st.george',750,138,'Bold',190,RED)]);sign('w_branch',1700,300,RED,[('Hornsby Branch',850,146,'Bold',120,'#ffffff')])
+sign('w_square',800,800,'#f4f4f1',[('st.george',400,400,'Bold',142,RED)])
+im=Image.new('RGB',(1100,300),'#f4f4f1');d=ImageDraw.Draw(im);d.polygon([(0,0),(500,0),(380,300),(0,300)],fill=RED);center(d,(205,148),'ATM',F('Bold',130),'#ffffff');center(d,(760,146),'st.george',F('Bold',112),RED);save(im,'w_atm')
+sign('w_anz',1600,300,'#1787bd',[('ANZ',300,146,'Black',150,'#ffffff')]);sign('w_news',1800,300,'#f3f1ea',[('HORNSBY NEWSAGENCY',900,146,'Bold',132,'#1d3a66')]);sign('w_food',1500,760,'#22262a',[('RESTAURANTS',750,300,'Bold',180,'#f2f0ea'),('THIS WAY',750,500,'SemiBold',130,'#cfc9ba')]);sign('w_event',1900,340,'#a81420',[('EVENT CINEMAS',950,168,'Black',190,'#ffffff')])
+rng=np.random.default_rng(21);S=2
+im=Image.new('RGB',(1500,760),'#bfe0d6');d=ImageDraw.Draw(im)
+for i in range(6):
+    for j in range(3): x=125+i*250;y=127+j*253;r=74;d.ellipse([x-r,y-r,x+r,y+r],outline=['#3f6f86','#ffffff','#6d98a0'][(i+j)%3],width=[10,46,22][(i*2+j)%3])
+save(im,'w_mint')
+def leaves(n,bg,fg,kind):
+    im=Image.new('RGB',(400*S,1840*S),bg);d=ImageDraw.Draw(im)
+    if kind=='fern':
+        for i in range(17):
+            y=1760-i*102;L=(150-i*4)*1.0
+            for s in (-1,1):
+                P=[(200,y)];a=math.radians(52);k=12
+                for q in range(1,k+1): t=q/k;w=22*math.sin(math.pi*t);P.append((200+s*(L*t*math.sin(a)-w*math.cos(a)*.6),y-L*1.35*t*math.cos(a)-w))
+                for q in range(k-1,0,-1): t=q/k;w=16*math.sin(math.pi*t);P.append((200+s*(L*t*math.sin(a)+w*math.cos(a)*.6),y-L*1.35*t*math.cos(a)+w))
+                d.polygon([(x*S,q*S) for x,q in P],fill=fg)
+        d.line([200*S,1800*S,200*S,60*S],fill=fg,width=9*S)
+    elif kind=='wave':
+        for i in range(12):
+            y=90+i*150;P=[(x,y+34*math.sin(x/400*2*math.pi*1.5)) for x in range(-10,411,10)];d.line([(x*S,q*S) for x,q in P],fill=fg,width=64*S,joint='curve')
+    else:
+        for i in range(24): x=60+(i%3)*140+(i//3%2)*50;y=110+(i//3)*225;r=56+22*rng.random();d.ellipse([(x-r)*S,(y-r*1.15)*S,(x+r)*S,(y+r*1.15)*S],fill=fg);d.line([x*S,y*S,x*S,(y+130)*S],fill=fg,width=7*S)
+    im.resize((400,1840),Image.LANCZOS).convert('RGB').save(D+n+'.png')
+leaves('w_ban1','#17191b','#f3f2ec','fern');leaves('w_ban2','#f3f2ec','#17191b','dots');leaves('w_ban3','#17191b','#f3f2ec','wave');leaves('w_lamp','#1f6f74','#e6f0e4','fern')

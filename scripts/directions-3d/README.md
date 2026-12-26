@@ -48,6 +48,7 @@ export PYTHON=$PWD/venv/bin/python
 | 창문 포스터, 클리닉 문의 로고, PULL, 초록 체크와 빨간 X | `art.py` |
 | 출입문, 가게 안, 클리닉 입구, 바닥 화살표 | `more.py` |
 | 분수, 자동차, 나무 | `fountain.py`, `cars.py`, `trees.py` |
+| 분수대 둘레 건물(은행, 웨스트필드, 돔 건물, 광장 거리) | `plaza.py`, 그 간판과 현수막은 `art.py` 끝부분 |
 | 자동차를 세워 둔 자리 | `build.py`의 `CARS` |
 | 벽과 바닥의 색과 재질 | `build.py`의 `reg(...)` 목록, `mats.py`, `textures.py` |
 | 해, 하늘, 구름 | `build.py` 끝부분, `skymix.py`, `clouds.py` |
@@ -57,7 +58,8 @@ export PYTHON=$PWD/venv/bin/python
 
 건물과 길의 기본 모양은 `data/world.json.xz`와 `data/world.bin.xz`에 있습니다. 브라우저에서 바로 돌아가던
 첫 3D 버전(커밋 `7a7569d`)에서 `export-web-model.js`로 뽑은 것입니다. `build.py`의 `RULES`가 그중 일부를
-빼거나 재질을 바꾸고, `more.py`가 새로 만든 부분을 더합니다.
+빼거나 재질을 바꾸고, `more.py`가 새로 만든 부분을 더합니다. 분수대 둘레는 `plaza.py`가 첫 버전의 임시 건물을 치우고
+스트리트뷰로 확인한 실제 배치대로 새로 짓습니다. 위에서 본 지도는 걷는 길만 보여 주므로 이 건물들 없이 만듭니다(`PLAZA=0`).
 
 `work/scene.blend`는 Blender에서 열어 직접 고쳐도 됩니다. 무늬 그림이 `work/tex/`에 있으니 `work/` 안에서 열어야 하고,
 `./make.sh scene`을 다시 실행하면 그 파일을 새로 씁니다.

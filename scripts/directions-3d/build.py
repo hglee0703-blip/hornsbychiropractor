@@ -1,4 +1,4 @@
-import bpy,json,math,numpy as np,sys,time
+import bpy,json,math,numpy as np,os,sys,time
 from paths import *;from mats import *;import mats
 t0=time.time();bpy.ops.wm.read_factory_settings(use_empty=True)
 W=world();B=floats();sc=bpy.context.scene
@@ -71,6 +71,8 @@ def grown():
         more[list(bump)]+=.0007
     print('boxes',len(L),'made larger',int((more>0).sum()),'by at most mm',round(more.max()*1000,1),'turns',turn);return {(L[a][2],L[a][3]):more[a] for a in np.nonzero(more)[0]}
 GROW=grown()
+PLAZA=os.environ.get('PLAZA','1')!='0'   # PLAZA=0: the walk alone, for the model seen from above
+exec(open(HERE+'plaza.py').read())   # trim() for the loop below, plaza() for the end
 for gi,g in enumerate(W['list']):
     key=g['key'].split(':');k=key[-1].split('_')[0];where='front' if key[0]=='front' else 'main'
     if k in skip and k!='turf': continue
@@ -90,7 +92,8 @@ for gi,g in enumerate(W['list']):
         if to: sets.setdefault(to,[]).append(np.arange(s,e))
     if k=='m25': U0=U0*np.array([-1,1],'f4')+np.array([1,0],'f4') # the exit sign hangs with its back to the wall
     for to,ix in sets.items():
-        ix=np.concatenate(ix);mesh(where+':'+to,b3(P0[ix]),np.arange(len(ix)).reshape(-1,3),M[to],where,U0[ix],b3(N0[ix]))
+        got=[trim(to,where,P0[i],N0[i],U0[i]) for i in ix] if PLAZA and P0[:,0].min()<62 else [(P0[i],N0[i],U0[i]) for i in ix];P1,N1,U1=(np.concatenate([q[a] for q in got]) for a in range(3))
+        if len(P1): mesh(where+':'+to,b3(P1),np.arange(len(P1)).reshape(-1,3),M[to],where,U1,b3(N1))
 arr=W['route']['arrows'];AM=np.array(arr).reshape(-1,4,4)
 print('model',round(time.time()-t0,1))
 # ---- Trees, hedges and shrubs
@@ -146,4 +149,5 @@ SKYMIX(nt,sky,bg)
 sl=bpy.data.lights.new('sun','SUN');sl.energy=5.4;sl.angle=math.radians(.6);sl.color=(1.,.90,.76);so=bpy.data.objects.new('sun',sl);sc.collection.objects.link(so)
 from mathutils import Vector;so.rotation_euler=Vector(-dirv).to_track_quat('-Z','Y').to_euler()
 exec(open(HERE+'more.py').read())
+if PLAZA: plaza()
 sc.render.engine='CYCLES';bpy.ops.wm.save_as_mainfile(filepath=D+'scene.blend',compress=False);print('saved',round(time.time()-t0,1),'objects',len(bpy.data.objects))
